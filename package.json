@@ -1,15 +1,51 @@
 {
   "name": "j-gpt",
   "productName": "J-GPT",
-  "version": "3.0.0",
-  "description": "J-GPT v3.0.0: Asisten AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass",
+  "version": "3.0.1",
+  "description": "J-GPT v3.0: Asisten AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass",
   "main": "main.js",
   "scripts": {
-    "start": "npx electron .",
-    "build": "echo 'J-GPT v3.0.0 web ready for GitHub Pages'",
-    "package:mac": "npx electron-builder --mac",
-    "package:win": "npx electron-builder --win",
-    "package:linux": "npx electron-builder --linux"
+    "start": "electron .",
+    "build": "echo 'J-GPT v3.0 Liquid Glass web & PWA ready'",
+    "package:mac": "electron-builder --mac",
+    "package:win": "electron-builder --win",
+    "package:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.jaimpajaix.jgpt",
+    "productName": "J-GPT",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "app.html",
+      "liquid-app.css",
+      "liquid-app.js",
+      "manifest.webmanifest",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "assets/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "linux": {
+      "category": "Utility",
+      "target": [
+        "AppImage"
+      ]
+    }
   },
   "keywords": [
     "j-gpt",
@@ -25,6 +61,7 @@
   "author": "jaiMpaJaix",
   "license": "Apache-2.0",
   "devDependencies": {
-    "electron": "^33.2.0"
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
   }
 }

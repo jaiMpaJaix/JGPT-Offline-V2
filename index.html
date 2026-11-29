@@ -6,6 +6,7 @@
   <meta name="description" content="J-GPT v3.0: Asisten AI 100% offline dengan tampilan Liquid Glass dan katalog model fasih Bahasa Indonesia untuk Windows, macOS, Linux, Android, dan iOS.">
   <meta name="author" content="jaiMpaJaix">
   <title>J-GPT v3.0 | Asisten AI 100% Offline Berbahasa Indonesia</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/j-gpt-logo-dark.svg">
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,8 +49,8 @@
             </svg>
             <span>GitHub</span>
           </a>
-          <a href="#unduh" class="btn btn-primary" id="headerDownloadBtn">
-            <span>Unduh J-GPT</span>
+          <a href="app.html" class="btn btn-primary" id="headerLaunchAppBtn">
+            <span>Buka Aplikasi</span>
           </a>
         </div>
       </nav>
@@ -93,6 +94,15 @@
 
         <div class="hero-cta-wrapper">
           <div class="primary-download-box">
+            <a href="app.html" class="btn btn-hero-glass" id="heroLaunchAppBtn">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 9h6v6H9z"/></svg>
+              </span>
+              <span class="btn-text-group">
+                <span class="btn-label">Buka Aplikasi J-GPT</span>
+                <span class="btn-subtext">Tampilan Penuh Liquid Glass • PWA & Lokal</span>
+              </span>
+            </a>
             <a href="https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_x64-setup.exe" class="btn btn-hero" id="mainDownloadBtn" download="J-GPT-v3.0.0-setup-x64.exe">
               <span class="btn-icon" id="detectedOsIcon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
@@ -106,11 +116,11 @@
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M6 9l6 6 6-6"/>
               </svg>
-              <span>Pilih Perangkat Lain</span>
+              <span>Perangkat Lain</span>
             </button>
           </div>
           <p class="hero-license-note">
-            Gratis, open-source, dan zero data loss bagi pengguna versi sebelumnya.
+            Gratis, open-source, langsung berjalan dengan antarmuka Liquid Glass atau hubungkan ke server AI lokal Anda.
           </p>
         </div>
 
@@ -153,33 +163,60 @@
           </p>
         </div>
 
-        <!-- Liquid Glass Canvas Backdrop (Scoped strictly to Application Stage) -->
-        <div class="liquid-glass-stage">
-          <div class="liquid-ambient-layer" aria-hidden="true"></div>
+        <!-- True Optical Liquid Glass Canvas Backdrop (Detached Floating Glass Islands) -->
+        <div class="liquid-glass-stage" id="liquidGlassStage" data-stage-theme="ocean">
+          <svg class="stage-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="stage-liquid-lens" x="-15%" y="-15%" width="130%" height="130%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="2" seed="5" result="noise"/>
+                <feGaussianBlur in="noise" stdDeviation="2.2" result="smoothNoise"/>
+                <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+          </svg>
+
+          <div class="liquid-ambient-layer" aria-hidden="true">
+            <span class="stage-orb stage-orb-1"></span>
+            <span class="stage-orb stage-orb-2"></span>
+            <span class="stage-orb stage-orb-3"></span>
+            <span class="stage-ribbon stage-ribbon-1"></span>
+            <span class="stage-ribbon stage-ribbon-2"></span>
+            <span class="stage-prism stage-prism-1"></span>
+            <span class="stage-prism stage-prism-2"></span>
+          </div>
 
           <div class="liquid-app-window" aria-label="Simulasi Antarmuka Liquid Glass Aplikasi J-GPT v3.0">
-            <!-- Glass Window Titlebar -->
+            <!-- Floating Detached Glass Titlebar -->
             <div class="liquid-titlebar">
-              <div class="window-controls" aria-hidden="true">
-                <span class="control-dot dot-close"></span>
-                <span class="control-dot dot-minimize"></span>
-                <span class="control-dot dot-zoom"></span>
-              </div>
+              <div class="liquid-titlebar-left">
+                <div class="window-controls" aria-hidden="true">
+                  <span class="control-dot dot-close"></span>
+                  <span class="control-dot dot-minimize"></span>
+                  <span class="control-dot dot-zoom"></span>
+                </div>
 
-              <div class="liquid-title-pill">
-                <img src="assets/j-gpt-logo-dark.svg" alt="" width="18" height="18" aria-hidden="true">
-                <span>J-GPT v3.0.0: Local Engine</span>
+                <div class="liquid-title-pill">
+                  <img src="assets/j-gpt-logo-dark.svg" alt="" width="18" height="18" aria-hidden="true">
+                  <span>J-GPT v3.0.0: Liquid Glass</span>
+                </div>
               </div>
 
               <div class="liquid-titlebar-actions">
-                <span class="engine-badge">
-                  <span class="pulse-indicator" aria-hidden="true"></span>
-                  100% Offline
-                </span>
+                <div class="stage-theme-switcher" role="group" aria-label="Ganti tema optik Liquid Glass">
+                  <button type="button" class="stage-theme-btn active" data-stage-pick="ocean" aria-pressed="true">Ocean</button>
+                  <button type="button" class="stage-theme-btn" data-stage-pick="sunset" aria-pressed="false">Sunset</button>
+                  <button type="button" class="stage-theme-btn" data-stage-pick="frost" aria-pressed="false">Frost</button>
+                </div>
+
                 <button type="button" class="liquid-icon-btn" id="resetChatBtn" aria-label="Bersihkan riwayat chat simulasi" title="Bersihkan chat">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
                   <span>Reset</span>
                 </button>
+
+                <a href="app.html" class="liquid-fullscreen-btn" id="openFullscreenAppBtn">
+                  <span>Layar Penuh</span>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                </a>
               </div>
             </div>
 
@@ -549,15 +586,34 @@
       <div class="container">
         <div class="section-header">
           <span class="pill-badge">Pusat Unduhan v3.0.0</span>
-          <h2 id="downloads-title" class="section-title">Unduh J-GPT untuk Semua Perangkat Anda</h2>
+          <h2 id="downloads-title" class="section-title">Jalankan & Unduh J-GPT v3.0.0</h2>
           <p class="section-subtitle">
-            Pilih paket instalasi resmi sesuai sistem operasi perangkat Anda. Seluruh berkas dapat diunduh langsung dengan satu klik.
+            Buka aplikasi penuh J-GPT Liquid Glass langsung di perangkat Anda (PWA / Electron Native), lalu hubungkan ke mesin AI lokal offline di komputer atau HP Anda.
           </p>
+        </div>
+
+        <!-- Featured Native Liquid Glass App Launch Card -->
+        <div class="liquid-featured-banner">
+          <div class="featured-banner-copy">
+            <span class="featured-pill">Antarmuka Utama v3.0.0</span>
+            <h3>Aplikasi J-GPT Liquid Glass (Desktop PWA & Electron Native)</h3>
+            <p>
+              Inilah antarmuka asli <strong>J-GPT Liquid Glass v3.0.0</strong> dengan pulau kaca translusen, 3 tema optik hidup, slider blur, riwayat chat lokal, dan dukungan koneksi langsung ke server AI offline (<code>localhost:1337</code>, Ollama <code>:11434</code>, atau <code>llama-server</code>).
+            </p>
+          </div>
+          <div class="featured-banner-actions">
+            <a href="app.html" class="btn btn-primary" id="downloadSectionLaunchBtn">
+              <span>Buka Aplikasi Liquid Glass</span>
+            </a>
+            <a href="https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              <span>Build Native GitHub Releases</span>
+            </a>
+          </div>
         </div>
 
         <!-- Desktop Platforms (Balanced 3 Columns) -->
         <div class="platform-group-header">
-          <h3 class="platform-group-title">Komputer & Laptop (Desktop)</h3>
+          <h3 class="platform-group-title">Mesin AI Lokal Desktop (Server Offline untuk J-GPT)</h3>
         </div>
         <div class="download-grid-desktop">
           <!-- Windows Card -->
@@ -875,16 +931,16 @@
         </div>
 
         <div class="guide-step">
-          <h4>Cara Memperbarui ke v3.0.0</h4>
+          <h4>Cara Menggunakan Tampilan Liquid Glass v3.0.0</h4>
           <ol>
-            <li><strong>macOS:</strong> Unduh <code>J-GPT-v3.0.0-macOS-universal.dmg</code>, seret ke <em>Applications</em>, lalu pilih <strong>Replace</strong>.</li>
-            <li><strong>Windows:</strong> Jalankan <code>J-GPT-v3.0.0-setup-x64.exe</code> untuk memperbarui langsung di atas versi lama.</li>
-            <li><strong>Linux & Android:</strong> Ganti berkas <code>.AppImage</code> atau pasang <code>J-GPT-v3.0.0-Android-ARM64.apk</code> terbaru.</li>
+            <li><strong>Langsung di Browser / PWA:</strong> Klik <strong>Buka Aplikasi Liquid Glass</strong> (<code>app.html</code>), lalu pilih <em>Install App</em> atau <em>Add to Home Screen</em> untuk berjalan penuh seperti aplikasi native.</li>
+            <li><strong>Desktop Native (Electron):</strong> Jalankan <code>npm install && npm start</code> dari repositori GitHub atau unduh paket native dari GitHub Releases (terbangun otomatis oleh GitHub Actions).</li>
+            <li><strong>Hubungkan ke Model GGUF Lokal:</strong> Nyalakan Local API Server di mesin AI lokal (port <code>1337</code> / <code>11434</code> / <code>8080</code>), lalu klik <strong>Pengaturan -> Hubungkan Server Lokal</strong> di dalam aplikasi Liquid Glass.</li>
           </ol>
         </div>
       </div>
       <div class="modal-footer">
-        <a href="#unduh" class="btn btn-primary" id="confirmUpdateBtn">Unduh J-GPT v3.0.0 Sekarang</a>
+        <a href="app.html" class="btn btn-primary" id="confirmUpdateBtn">Buka J-GPT Liquid Glass Sekarang</a>
       </div>
     </div>
   </dialog>

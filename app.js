@@ -10,8 +10,40 @@ document.addEventListener('DOMContentLoaded', () => {
   initModelFilterTabs();
   initRamCalculator();
   initMobileNav();
+  initLiquidStageEffects();
   initInteractiveSimulator();
 });
+
+function initLiquidStageEffects() {
+  const stage = document.getElementById('liquidGlassStage');
+  if (!stage) return;
+
+  const themeButtons = Array.from(stage.querySelectorAll('[data-stage-pick]'));
+  themeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-stage-pick');
+      if (!theme) return;
+      stage.setAttribute('data-stage-theme', theme);
+      themeButtons.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+    });
+  });
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    stage.querySelectorAll('.liquid-titlebar, .liquid-sidebar, .liquid-chat-pane').forEach(panel => {
+      panel.addEventListener('pointermove', (e) => {
+        const rect = panel.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        panel.style.setProperty('--gx', `${x.toFixed(1)}%`);
+        panel.style.setProperty('--gy', `${y.toFixed(1)}%`);
+      });
+    });
+  }
+}
 
 /**
  * 1. Sistem Deteksi OS & Arsitektur (Termasuk Intel vs Apple Silicon)

@@ -1,49 +1,83 @@
 {
   "name": "j-gpt",
   "productName": "J-GPT",
-  "version": "3.0.1",
-  "description": "J-GPT v3.0: Asisten AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass",
+  "version": "3.1.0",
+  "description": "J-GPT v3.1: Aplikasi AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass untuk Semua Perangkat",
+  "homepage": "https://jaimpajaix.github.io/JGPT-Offline-V2/",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "echo 'J-GPT v3.0 Liquid Glass web & PWA ready'",
-    "package:mac": "electron-builder --mac",
-    "package:win": "electron-builder --win",
-    "package:linux": "electron-builder --linux"
+    "build": "echo 'J-GPT v3.1 Liquid Glass web & PWA ready'",
+    "package:mac": "electron-builder --mac --publish never",
+    "package:win": "electron-builder --win --publish never",
+    "package:linux": "electron-builder --linux --publish never",
+    "prepare:mobile": "node scripts/prepare-android-www.js"
   },
   "build": {
     "appId": "com.jaimpajaix.jgpt",
     "productName": "J-GPT",
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     },
     "files": [
       "main.js",
+      "preload.js",
       "app.html",
       "liquid-app.css",
       "liquid-app.js",
       "manifest.webmanifest",
-      "index.html",
-      "styles.css",
-      "app.js",
-      "assets/**/*"
+      "sw.js",
+      "assets/**/*",
+      "build/**/*"
     ],
     "mac": {
+      "icon": "build/icon.icns",
       "category": "public.app-category.productivity",
+      "artifactName": "J-GPT-macOS-${arch}.${ext}",
       "target": [
-        "dmg",
-        "zip"
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
       ]
     },
     "win": {
+      "icon": "build/icon.ico",
+      "artifactName": "J-GPT-Windows-${arch}-Setup.${ext}",
       "target": [
-        "nsis"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
     "linux": {
+      "icon": "build/icon.png",
       "category": "Utility",
+      "artifactName": "J-GPT-Linux-${arch}.${ext}",
       "target": [
-        "AppImage"
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     }
   },
@@ -56,9 +90,13 @@
     "gemma-3",
     "qwen-2.5",
     "liquid-glass",
-    "electron"
+    "electron",
+    "capacitor"
   ],
-  "author": "jaiMpaJaix",
+  "author": {
+    "name": "jaiMpaJaix",
+    "email": "jaimpajaix@users.noreply.github.com"
+  },
   "license": "Apache-2.0",
   "devDependencies": {
     "electron": "^33.2.0",

@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>J-GPT v3.0.0 | Aplikasi AI Liquid Glass</title>
-  <meta name="description" content="Aplikasi AI 100% Offline J-GPT v3.0.0 dengan antarmuka Liquid Glass asli dan 6 model fasih Bahasa Indonesia.">
-  <meta name="theme-color" content="#0b254a">
+  <title>J-GPT v3.1 | Aplikasi AI Liquid Glass</title>
+  <meta name="description" content="Aplikasi AI 100% Offline J-GPT v3.1 dengan antarmuka Liquid Glass asli untuk Windows, macOS, Linux, Android, dan iOS.">
+  <meta name="theme-color" content="#06132b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="J-GPT">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="assets/j-gpt-logo-dark.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,11 +45,11 @@
     <!-- Detached Floating Glass Sidebar Island -->
     <aside class="lg-sidebar lg-island" id="lgSidebar" aria-label="Navigasi percakapan dan model J-GPT">
       <div class="lg-sidebar-head">
-        <a href="index.html" class="lg-brand-pill" title="Kembali ke beranda J-GPT">
+        <a href="index.html" class="lg-brand-pill" id="brandHomeLink" title="J-GPT Liquid Glass">
           <img src="assets/j-gpt-logo-dark.svg" alt="" width="28" height="28" class="lg-brand-icon">
           <div class="lg-brand-copy">
             <strong>J-GPT</strong>
-            <span>v3.0 Liquid Glass</span>
+            <span>v3.1 Liquid Glass</span>
           </div>
         </a>
 
@@ -54,18 +58,24 @@
         </button>
       </div>
 
-      <button type="button" class="lg-new-chat-btn lg-capsule" id="newChatBtn">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>Obrolan Baru</span>
-      </button>
+      <div class="lg-sidebar-actions">
+        <button type="button" class="lg-new-chat-btn lg-capsule" id="newChatBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Obrolan Baru</span>
+        </button>
+        <button type="button" class="lg-hub-btn lg-capsule" id="openModelHubBtn" aria-haspopup="dialog" aria-controls="modelHubDialog">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>Model Hub</span>
+        </button>
+      </div>
 
-      <!-- Active Model Glass Lens Card -->
+      <!-- 6 Indonesian-Fluent Models -->
       <div class="lg-section-label">Model AI Fasih Indonesia</div>
       <div class="lg-model-list lg-scroller" id="appModelList" role="group" aria-label="Pilih model AI J-GPT">
         <button type="button" class="lg-model-item active" data-model="sahabat" aria-pressed="true">
           <div class="lg-model-top">
             <span class="lg-model-title">Sahabat-AI v1</span>
-            <span class="lg-tag-pill">9B ID</span>
+            <span class="lg-tag-pill">8B ID</span>
           </div>
           <span class="lg-model-sub">Khusus Bahasa Indonesia</span>
         </button>
@@ -79,9 +89,9 @@
         <button type="button" class="lg-model-item" data-model="qwen25" aria-pressed="false">
           <div class="lg-model-top">
             <span class="lg-model-title">Qwen 2.5 Instruct</span>
-            <span class="lg-tag-pill">3B / 7B</span>
+            <span class="lg-tag-pill">1.5B / 3B</span>
           </div>
-          <span class="lg-model-sub">Multibahasa Cepat</span>
+          <span class="lg-model-sub">Cepat • Support WebGPU</span>
         </button>
         <button type="button" class="lg-model-item" data-model="seallm" aria-pressed="false">
           <div class="lg-model-top">
@@ -113,8 +123,8 @@
       <!-- Live Telemetry Glass Footer -->
       <div class="lg-telemetry-glass">
         <div class="lg-tele-row">
-          <span>Engine</span>
-          <strong id="engineModeBadge">Offline Studio</strong>
+          <span>Mode Mesin</span>
+          <strong id="engineModeBadge">Siap Offline</strong>
         </div>
         <div class="lg-tele-row">
           <span>RAM Aktif</span>
@@ -132,7 +142,7 @@
 
     <!-- Main Floating Liquid Glass Workspace -->
     <main class="lg-main-stage">
-      <!-- Floating Detached Top Glass Header (Chat Scrolls Underneath It!) -->
+      <!-- Floating Detached Top Glass Header -->
       <header class="lg-topbar">
         <div class="lg-topbar-left">
           <button type="button" class="lg-icon-circle lg-capsule lg-menu-btn" id="openSidebarBtn" aria-label="Buka menu model dan riwayat" aria-expanded="false">
@@ -142,7 +152,7 @@
           <div class="lg-active-model-pill lg-capsule">
             <span class="lg-status-orb" id="engineStatusOrb" aria-hidden="true"></span>
             <div class="lg-pill-text">
-              <strong id="topbarModelName">Sahabat-AI v1 (9B)</strong>
+              <strong id="topbarModelName">Sahabat-AI v1 (8B)</strong>
               <span id="topbarModelMeta">Q4_K_M • Bahasa Indonesia • 100% Lokal</span>
             </div>
           </div>
@@ -162,7 +172,7 @@
             <span>Pengaturan</span>
           </button>
 
-          <a href="index.html" class="lg-pill-btn lg-capsule lg-home-link" aria-label="Kembali ke situs utama J-GPT">
+          <a href="index.html" class="lg-pill-btn lg-capsule lg-home-link" id="topbarHomeLink" aria-label="Kembali ke situs utama J-GPT">
             <span>Beranda</span>
           </a>
         </div>
@@ -188,20 +198,20 @@
 
           <div class="lg-setting-group">
             <label for="engineEndpointInput" class="lg-setting-label">
-              <span>Server AI Lokal (OpenAI-Compatible)</span>
+              <span>Server AI Lokal / LAN (OpenAI-Compatible)</span>
             </label>
-            <input type="url" id="engineEndpointInput" class="lg-text-input" value="http://127.0.0.1:1337/v1" placeholder="http://127.0.0.1:1337/v1">
+            <input type="url" id="engineEndpointInput" class="lg-text-input" value="http://127.0.0.1:18081/v1" placeholder="http://127.0.0.1:18081/v1">
             <div class="lg-preset-row">
-              <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:1337/v1">J-GPT / Jan (:1337)</button>
+              <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:18081/v1">J-GPT Engine (:18081)</button>
               <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:11434/v1">Ollama (:11434)</button>
               <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:8080/v1">llama.cpp (:8080)</button>
             </div>
             <div class="lg-connect-row">
-              <button type="button" class="lg-action-btn" id="testEngineBtn">Hubungkan Server Lokal</button>
-              <span class="lg-connect-status" id="engineConnectStatus">Mode Simulasi Aktif</span>
+              <button type="button" class="lg-action-btn" id="testEngineBtn">Hubungkan Server</button>
+              <span class="lg-connect-status" id="engineConnectStatus">Mode Siap Offline</span>
             </div>
             <p class="lg-helper-note">
-              Aktifkan Local API Server pada mesin AI di perangkat Anda agar J-GPT Liquid Glass berbicara langsung ke model GGUF lokal secara real-time.
+              Pada aplikasi desktop J-GPT, klik <strong>Model Hub</strong> untuk mengunduh model GGUF dan menyalakan mesin offline secara otomatis. Di Android/iOS, pakai WebGPU On-Device atau masukkan IP LAN laptop Anda.
             </p>
           </div>
 
@@ -209,23 +219,21 @@
             <label for="systemPromptInput" class="lg-setting-label">
               <span>Instruksi Sistem (Bahasa Indonesia)</span>
             </label>
-            <textarea id="systemPromptInput" rows="2" class="lg-text-input">Kamu adalah J-GPT v3.0.0, asisten AI 100% offline yang selalu menjawab dalam Bahasa Indonesia yang jelas, natural, dan akurat.</textarea>
+            <textarea id="systemPromptInput" rows="2" class="lg-text-input">Kamu adalah J-GPT v3.1, asisten AI 100% offline yang selalu menjawab dalam Bahasa Indonesia yang jelas, natural, dan akurat.</textarea>
           </div>
         </div>
       </div>
 
-      <!-- Full-Height Scrollable Chat Canvas (Scrolls Behind Floating Top Bar & Bottom Composer!) -->
-      <section class="lg-chat-viewport lg-scroller" id="appChatStream" aria-live="polite" aria-label="Area percakapan J-GPT">
-        <!-- Populated dynamically by liquid-app.js -->
-      </section>
+      <!-- Full-Height Scrollable Chat Canvas -->
+      <section class="lg-chat-viewport lg-scroller" id="appChatStream" aria-live="polite" aria-label="Area percakapan J-GPT"></section>
 
       <!-- Detached Floating Liquid Glass Composer Capsule -->
       <div class="lg-composer-wrap">
         <div class="lg-chips-row lg-scroller" role="group" aria-label="Prompt cepat Bahasa Indonesia">
-          <button type="button" class="lg-chip lg-capsule" data-prompt="Jelaskan kelebihan tampilan Liquid Glass di J-GPT v3.0.0">Tentang Liquid Glass</button>
+          <button type="button" class="lg-chip lg-capsule" data-prompt="Jelaskan kelebihan tampilan Liquid Glass di J-GPT v3.1">Tentang Liquid Glass</button>
           <button type="button" class="lg-chip lg-capsule" data-prompt="Bandingkan Sahabat-AI v1 dengan Gemma 3 untuk menulis artikel Bahasa Indonesia">Sahabat-AI vs Gemma 3</button>
           <button type="button" class="lg-chip lg-capsule" data-prompt="Buatkan kode Python bersih untuk membaca file CSV dan menghitung rata-rata penjualan">Kode Python CSV</button>
-          <button type="button" class="lg-chip lg-capsule" data-prompt="Bagaimana cara menghubungkan J-GPT Liquid Glass ke server AI lokal di laptop saya?">Cara Koneksi Lokal</button>
+          <button type="button" class="lg-chip lg-capsule" data-prompt="Bagaimana cara mengunduh dan menjalankan model AI GGUF offline di aplikasi J-GPT?">Cara Offline GGUF</button>
         </div>
 
         <form class="lg-composer lg-island" id="appChatForm">
@@ -242,6 +250,66 @@
       </div>
     </main>
   </div>
+
+  <!-- Native Liquid Glass Dialog: Offline Model Hub (Desktop GGUF + On-Device WebGPU) -->
+  <dialog id="modelHubDialog" class="lg-modal lg-island" aria-labelledby="modelHubTitle" closedby="any">
+    <div class="lg-modal-head">
+      <div>
+        <h2 id="modelHubTitle">J-GPT Offline Model Hub</h2>
+        <p class="lg-modal-sub" id="modelHubSubtitle">Unduh dan jalankan model AI Bahasa Indonesia 100% lokal langsung di dalam J-GPT.</p>
+      </div>
+      <button type="button" class="lg-icon-circle" id="closeModelHubBtn" aria-label="Tutup Model Hub">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Desktop Native Engine Panel (Shown inside Electron Desktop App) -->
+    <div class="lg-hub-banner" id="desktopEnginePanel" hidden>
+      <div class="lg-hub-banner-top">
+        <div>
+          <strong>Mesin AI Lokal J-GPT (llama.cpp Native)</strong>
+          <p id="desktopEngineInfo">Memeriksa status mesin lokal...</p>
+        </div>
+        <div class="lg-hub-banner-btns">
+          <button type="button" class="lg-action-btn" id="installDesktopEngineBtn">Pasang Mesin Offline</button>
+          <button type="button" class="lg-mini-pill" id="importGgufBtn">Impor .gguf</button>
+          <button type="button" class="lg-mini-pill" id="openModelsDirBtn">Buka Folder</button>
+        </div>
+      </div>
+      <label class="lg-lan-toggle">
+        <input type="checkbox" id="allowLanToggle">
+        <span>Bagikan server J-GPT ke HP Android / iOS lewat Wi-Fi lokal (<code id="lanEndpointHint">127.0.0.1:18081</code>)</span>
+      </label>
+    </div>
+
+    <!-- Mobile / Web On-Device WebGPU Panel (Shown on Android APK / iOS / Browser) -->
+    <div class="lg-hub-banner" id="webgpuEnginePanel">
+      <div class="lg-hub-banner-top">
+        <div>
+          <strong>Mesin On-Device WebGPU (Tanpa Server Tambahan)</strong>
+          <p id="webgpuStatusText">Muat Qwen 2.5 langsung di GPU perangkat Anda (tersimpan di cache lokal untuk mode offline penuh).</p>
+        </div>
+        <div class="lg-hub-banner-btns">
+          <button type="button" class="lg-action-btn" id="loadWebGpuQwenBtn">Muat Qwen 2.5 (1.5B) Offline</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Download / Load Progress Bar -->
+    <div class="lg-progress-box" id="hubProgressBox" hidden>
+      <div class="lg-progress-head">
+        <span id="hubProgressLabel">Mengunduh...</span>
+        <strong id="hubProgressPct">0%</strong>
+      </div>
+      <div class="lg-progress-track">
+        <div class="lg-progress-fill" id="hubProgressFill"></div>
+      </div>
+      <button type="button" class="lg-mini-pill" id="cancelHubDownloadBtn" hidden>Batalkan Unduhan</button>
+    </div>
+
+    <!-- Curated 6 Indonesian Models List -->
+    <div class="lg-hub-grid lg-scroller" id="modelHubGrid"></div>
+  </dialog>
 
   <script src="liquid-app.js"></script>
 </body>

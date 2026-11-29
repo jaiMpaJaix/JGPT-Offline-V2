@@ -1,0 +1,13 @@
+{
+  "appId": "com.jaimpajaix.jgpt",
+  "appName": "J-GPT",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#06132b",
+    "allowMixedContent": true
+  },
+  "ios": {
+    "backgroundColor": "#06132b",
+    "contentInset": "always"
+  }
+}

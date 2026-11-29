@@ -1,18 +1,29 @@
 {
-  "name": "J-GPT v3.0.0 Liquid Glass",
+  "name": "J-GPT v3.1 Liquid Glass",
   "short_name": "J-GPT",
-  "description": "Asisten AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass",
+  "description": "Aplikasi AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass untuk Semua Perangkat",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#071326",
-  "theme_color": "#0b254a",
+  "background_color": "#06132b",
+  "theme_color": "#06132b",
   "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
     {
       "src": "assets/j-gpt-logo-dark.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

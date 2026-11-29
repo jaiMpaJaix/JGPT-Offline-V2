@@ -352,7 +352,27 @@ button:active {
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 14px;
   height: 100dvh;
-  padding: 14px;
+  padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+}
+
+html[data-mac-electron="true"] .lg-sidebar {
+  padding-top: 44px;
+}
+
+html[data-mac-electron="true"] .lg-sidebar-head,
+html[data-mac-electron="true"] .lg-topbar {
+  -webkit-app-region: drag;
+}
+
+html[data-mac-electron="true"] .lg-sidebar-head button,
+html[data-mac-electron="true"] .lg-sidebar-head a,
+html[data-mac-electron="true"] .lg-topbar button,
+html[data-mac-electron="true"] .lg-topbar a {
+  -webkit-app-region: no-drag;
+}
+
+html[data-native-app="true"] .lg-home-link {
+  display: none !important;
 }
 
 /* Floating Detached Sidebar Island */
@@ -360,7 +380,7 @@ button:active {
   display: flex;
   flex-direction: column;
   padding: 16px;
-  gap: 12px;
+  gap: 11px;
   overflow: hidden;
   min-height: 0;
 }
@@ -369,6 +389,12 @@ button:active {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.lg-sidebar-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
@@ -408,22 +434,25 @@ button:active {
   display: none;
 }
 
-.lg-new-chat-btn {
+.lg-new-chat-btn,
+.lg-hub-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  min-height: 44px;
-  padding: 0 14px;
+  min-height: 42px;
+  padding: 0 10px;
   color: var(--ink-primary);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  white-space: nowrap;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out, scale 150ms ease-out;
 }
 
-.lg-new-chat-btn:hover {
+.lg-new-chat-btn:hover,
+.lg-hub-btn:hover {
   background: var(--glass-card-active);
   box-shadow: 0 8px 20px rgba(2, 6, 23, 0.24);
 }
@@ -836,14 +865,18 @@ html[data-glass-theme="frost"] .lg-text-input {
 }
 
 .lg-mini-pill {
-  padding: 5px 10px;
-  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  min-height: 36px;
   border-radius: 999px;
   border: 1px solid var(--glass-border);
   background: rgba(255, 255, 255, 0.14);
   color: var(--ink-primary);
+  text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 600;
 }
 
@@ -1230,5 +1263,196 @@ html[data-glass-theme="frost"] .lg-text-input {
   }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Liquid Glass Offline Model Hub Modal (<dialog id="modelHubDialog">)
+   ========================================================================== */
+dialog.lg-modal:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  width: min(760px, calc(100vw - 24px));
+  max-height: min(86dvh, 720px);
+  padding: 20px;
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+dialog.lg-modal::backdrop {
+  background: rgba(2, 6, 23, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.lg-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lg-modal-head h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.lg-modal-sub {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin-top: 3px;
+}
+
+.lg-hub-banner {
+  padding: 13px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lg-hub-banner[hidden] {
+  display: none;
+}
+
+.lg-hub-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.lg-hub-banner-top strong {
+  display: block;
+  font-size: 0.88rem;
+}
+
+.lg-hub-banner-top p {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.lg-hub-banner-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.lg-lan-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.lg-lan-toggle code {
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(2, 6, 23, 0.28);
+}
+
+.lg-progress-box {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border-strong);
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lg-progress-box[hidden] {
+  display: none;
+}
+
+.lg-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.lg-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.3);
+  overflow: hidden;
+}
+
+.lg-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  transition: width 180ms ease-out;
+}
+
+.lg-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.lg-hub-card {
+  padding: 13px;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+html[data-glass-theme="frost"] .lg-hub-card,
+html[data-glass-theme="frost"] .lg-hub-banner {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.lg-hub-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lg-hub-card-head h3 {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.lg-hub-card-desc {
+  font-size: 0.77rem;
+  color: var(--ink-secondary);
+  line-height: 1.48;
+}
+
+.lg-hub-card-meta {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.lg-hub-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 680px) {
+  .lg-hub-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1,62 +1,108 @@
 /**
- * J-GPT v3.0.0 Standalone Liquid Glass Application Script
- * Multi-thread local chat storage, 6 Indonesian-fluent models, real OpenAI-compatible
- * local engine streaming (localhost:1337 / Ollama / llama-server), pointer caustic sheen,
- * live blur & wallpaper theme switcher, and popover fallback support.
+ * J-GPT v3.1.0 Multi-Device Liquid Glass Application Script
+ * Runs identically across Windows (.exe), macOS (.dmg), Linux (.AppImage/.deb),
+ * Android (.apk via Capacitor), and iOS/Web (PWA + Service Worker).
+ * Supports 3 real offline AI modes:
+ * 1) Desktop Native llama.cpp + GGUF Model Manager (window.jgptDesktop)
+ * 2) On-Device WebGPU Offline Engine (WebLLM lazy module)
+ * 3) Local / LAN OpenAI-compatible Server SSE Streaming (:18081 / :11434 / :8080)
  */
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(() => {});
 }
 
+if ('serviceWorker' in navigator && !window.jgptDesktop && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
 const JGPT_MODELS = {
   sahabat: {
-    name: 'Sahabat-AI v1 (9B)',
+    id: 'sahabat',
+    name: 'Sahabat-AI v1 (8B)',
     shortName: 'Sahabat-AI v1',
-    meta: 'Q4_K_M • 5.4 GB • Khusus Bahasa Indonesia',
+    badge: '8B ID',
+    meta: 'Q4_K_M • 4.9 GB • Khusus Bahasa Indonesia',
+    desc: 'Dilatih khusus kosakata dan konteks budaya Indonesia (GoTo & AI Singapore).',
     ram: '6.2 GB / 16 GB',
+    minRam: '16 GB RAM',
     speed: '44 tok/detik',
-    apiId: 'sahabat-ai-v1-9b'
+    apiId: 'sahabat-ai-v1-8b',
+    fileName: 'llama3-8b-cpt-sahabatai-v1-instruct-q4_k_m.gguf',
+    ggufUrl: 'https://huggingface.co/bartowski/llama3-8b-cpt-sahabatai-v1-instruct-GGUF/resolve/main/llama3-8b-cpt-sahabatai-v1-instruct-Q4_K_M.gguf'
   },
   gemma3: {
+    id: 'gemma3',
     name: 'Gemma 3 (4B)',
     shortName: 'Gemma 3',
-    meta: 'Q4_K_M • 2.6 GB • Konteks 128K',
+    badge: '4B • 128K',
+    meta: 'Q4_K_M • 2.5 GB • Konteks 128K',
+    desc: 'Model ringan Google DeepMind yang fasih Bahasa Indonesia dengan konteks 128K token.',
     ram: '3.8 GB / 16 GB',
+    minRam: '8 GB RAM',
     speed: '56 tok/detik',
-    apiId: 'gemma-3-4b-it'
+    apiId: 'gemma-3-4b-it',
+    fileName: 'gemma-3-4b-it-Q4_K_M.gguf',
+    ggufUrl: 'https://huggingface.co/bartowski/google_gemma-3-4b-it-GGUF/resolve/main/google_gemma-3-4b-it-Q4_K_M.gguf'
   },
   qwen25: {
-    name: 'Qwen 2.5 (7B Instruct)',
+    id: 'qwen25',
+    name: 'Qwen 2.5 (1.5B / 3B)',
     shortName: 'Qwen 2.5',
-    meta: 'Q4_K_M • 4.4 GB • Multibahasa Cepat',
-    ram: '5.5 GB / 16 GB',
-    speed: '41 tok/detik',
-    apiId: 'qwen2.5-7b-instruct'
+    badge: '1.5B / 3B',
+    meta: 'Q4_K_M • 1.0 GB • Super Cepat & WebGPU',
+    desc: 'Ringan untuk laptop RAM 4-8 GB dan ponsel, sangat rapi berbahasa Indonesia.',
+    ram: '2.4 GB / 8 GB',
+    minRam: '4-8 GB RAM',
+    speed: '62 tok/detik',
+    apiId: 'qwen2.5-1.5b-instruct',
+    fileName: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
+    ggufUrl: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
+    webllmId: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC'
   },
   seallm: {
+    id: 'seallm',
     name: 'SeaLLMs v3 (7B)',
     shortName: 'SeaLLMs v3',
+    badge: '7B SEA',
     meta: 'Q4_K_M • 4.6 GB • Spesialis Asia Tenggara',
+    desc: 'Dioptimalkan khusus untuk Bahasa Indonesia, Melayu, dan bahasa Asia Tenggara.',
     ram: '5.8 GB / 16 GB',
+    minRam: '16 GB RAM',
     speed: '39 tok/detik',
-    apiId: 'seallms-v3-7b-chat'
+    apiId: 'seallms-v3-7b-chat',
+    fileName: 'SeaLLMs-v3-7B-Chat-Q4_K_M.gguf',
+    ggufUrl: 'https://huggingface.co/bartowski/SeaLLMs-v3-7B-Chat-GGUF/resolve/main/SeaLLMs-v3-7B-Chat-Q4_K_M.gguf'
   },
   deepseek: {
+    id: 'deepseek',
     name: 'DeepSeek-R1 Qwen (7B)',
     shortName: 'DeepSeek-R1',
+    badge: '7B Nalar',
     meta: 'Q4_K_M • 4.7 GB • Penalaran Mendalam',
+    desc: 'Model penalaran matematika, logika, dan analisis langkah-demi-langkah.',
     ram: '5.9 GB / 16 GB',
+    minRam: '16 GB RAM',
     speed: '34 tok/detik',
-    apiId: 'deepseek-r1-distill-qwen-7b'
+    apiId: 'deepseek-r1-distill-qwen-7b',
+    fileName: 'DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf',
+    ggufUrl: 'https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf'
   },
   qwencoder: {
+    id: 'qwencoder',
     name: 'Qwen 2.5 Coder (7B)',
     shortName: 'Qwen 2.5 Coder',
-    meta: 'Q4_K_M • 4.6 GB • Pemrograman Indonesia',
+    badge: '7B Coder',
+    meta: 'Q4_K_M • 4.7 GB • Pemrograman Indonesia',
+    desc: 'Asisten coding 90+ bahasa pemrograman dengan penjelasan Bahasa Indonesia.',
     ram: '5.8 GB / 16 GB',
+    minRam: '16 GB RAM',
     speed: '37 tok/detik',
-    apiId: 'qwen2.5-coder-7b-instruct'
+    apiId: 'qwen2.5-coder-7b-instruct',
+    fileName: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf',
+    ggufUrl: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf'
   }
 };
 
@@ -67,15 +113,18 @@ const state = {
   modelKey: 'sahabat',
   theme: 'ocean',
   blurPx: 28,
-  engineUrl: 'http://127.0.0.1:1337/v1',
-  engineConnected: false,
+  engineUrl: 'http://127.0.0.1:18081/v1',
+  engineMode: 'ready', // 'ready' | 'local-api' | 'webgpu'
   liveModelId: '',
+  webllmEngine: null,
+  desktopInfo: null,
   threads: [],
   activeThreadId: null,
   streamTimer: null
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  detectNativeShell();
   loadPreferences();
   loadThreads();
   applyTheme(state.theme);
@@ -85,10 +134,42 @@ document.addEventListener('DOMContentLoaded', () => {
   initModelControls();
   initThemeControls();
   initSettingsPopover();
+  initModelHub();
   initChatComposer();
   renderThreads();
   renderActiveThread();
 });
+
+async function detectNativeShell() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone);
+  const isCapacitor = Boolean(window.Capacitor);
+  const isDesktop = Boolean(window.jgptDesktop);
+
+  if (isDesktop || isCapacitor || isStandalone) {
+    document.documentElement.setAttribute('data-native-app', 'true');
+    const brandLink = document.getElementById('brandHomeLink');
+    if (brandLink) {
+      brandLink.removeAttribute('href');
+      brandLink.style.cursor = 'default';
+    }
+  }
+
+  if (isDesktop) {
+    try {
+      const info = await window.jgptDesktop.getRuntimeInfo();
+      state.desktopInfo = info;
+      if (info.platform === 'darwin') {
+        document.documentElement.setAttribute('data-mac-electron', 'true');
+      }
+      if (info.engineRunning && info.endpoint) {
+        state.engineUrl = info.endpoint;
+        state.engineMode = 'local-api';
+        state.liveModelId = info.activeModelFile || JGPT_MODELS[state.modelKey].apiId;
+        updateEngineModeUi('J-GPT Native Live');
+      }
+    } catch (_) {}
+  }
+}
 
 function loadPreferences() {
   try {
@@ -116,21 +197,21 @@ function savePreferences() {
 function createInitialThread() {
   return {
     id: 'thread-' + Date.now(),
-    title: 'Selamat Datang di J-GPT v3.0',
+    title: 'Selamat Datang di J-GPT v3.1',
     messages: [
       {
         role: 'user',
-        text: 'Halo J-GPT! Apa yang membuat tampilan Liquid Glass v3.0.0 terasa berbeda?'
+        text: 'Halo J-GPT! Bagaimana cara menjalankan model AI offline di aplikasi Liquid Glass ini?'
       },
       {
         role: 'bot',
-        model: 'Sahabat-AI v1 (9B)',
+        model: 'Sahabat-AI v1 (8B)',
         speed: '44 tok/detik • 100% Lokal',
-        html: `<p>Selamat datang di aplikasi penuh <strong>J-GPT v3.0.0 Liquid Glass</strong>! Semua panel mengambang memakai kaca optik translusen dengan pembiasan nyata:</p>
+        html: `<p>Selamat datang di aplikasi mandiri <strong>J-GPT v3.1 Liquid Glass</strong> untuk Windows, macOS, Linux, Android, dan iOS!</p>
           <ul>
-            <li><strong>Scroll-Behind-Glass:</strong> Gulir percakapan ini dan lihat pesan membias lembut di balik bar atas dan kapsul input.</li>
-            <li><strong>3 Tema Kaca Hidup:</strong> Coba ganti <strong>Ocean</strong>, <strong>Sunset</strong>, atau <strong>Frost</strong> di pojok kanan atas, serta atur blur kaca di menu <strong>Pengaturan</strong>.</li>
-            <li><strong>6 Model Fasih Bahasa Indonesia:</strong> Didukung Sahabat-AI v1, Gemma 3, Qwen 2.5, SeaLLMs v3, DeepSeek-R1, dan Qwen 2.5 Coder. Model yang lemah Bahasa Indonesia sudah dihapus total.</li>
+            <li><strong>Bukan Tampilan Jan:</strong> Antarmuka ini 100% dibangun ulang dengan pulau kaca translusen, 3 tema optik (<strong>Ocean</strong>, <strong>Sunset</strong>, <strong>Frost</strong>), dan slider blur kaca di menu <strong>Pengaturan</strong>.</li>
+            <li><strong>Model Hub Offline:</strong> Klik tombol <strong>Model Hub</strong> di panel kiri untuk mengunduh langsung berkas <code>.gguf</code> Bahasa Indonesia (Sahabat-AI, Gemma 3, Qwen 2.5, SeaLLMs v3, DeepSeek-R1) atau menyalakan <strong>WebGPU On-Device</strong> langsung di perangkat Anda.</li>
+            <li><strong>Terhubung Antar-Device:</strong> Di desktop, aktifkan berbagi Wi-Fi lokal agar aplikasi Android & iOS J-GPT ikut terhubung tanpa internet.</li>
           </ul>`
       }
     ]
@@ -162,6 +243,13 @@ function saveThreads() {
 
 function getActiveThread() {
   return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+}
+
+function updateEngineModeUi(label) {
+  const badge = document.getElementById('engineModeBadge');
+  const statusEl = document.getElementById('engineConnectStatus');
+  if (badge) badge.textContent = label;
+  if (statusEl) statusEl.textContent = label;
 }
 
 function applyTheme(theme) {
@@ -285,7 +373,6 @@ function initSettingsPopover() {
   const endpointInput = document.getElementById('engineEndpointInput');
   const testBtn = document.getElementById('testEngineBtn');
   const statusEl = document.getElementById('engineConnectStatus');
-  const engineBadge = document.getElementById('engineModeBadge');
 
   if (endpointInput) endpointInput.value = state.engineUrl;
 
@@ -329,17 +416,279 @@ function initSettingsPopover() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const firstModel = data && Array.isArray(data.data) && data.data[0] ? data.data[0].id : JGPT_MODELS[state.modelKey].apiId;
-        state.engineConnected = true;
+        state.engineMode = 'local-api';
         state.liveModelId = firstModel;
-        statusEl.textContent = `Terhubung (${firstModel})`;
-        if (engineBadge) engineBadge.textContent = 'Local API Live';
+        updateEngineModeUi(`Local API (${firstModel.slice(0, 16)})`);
       } catch (_) {
-        state.engineConnected = false;
-        statusEl.textContent = 'Server belum aktif (Mode Simulasi)';
-        if (engineBadge) engineBadge.textContent = 'Offline Studio';
+        if (state.engineMode !== 'webgpu') {
+          state.engineMode = 'ready';
+          updateEngineModeUi('Server belum aktif');
+        }
       }
     });
   }
+}
+
+/* ==========================================================================
+   Offline Model Hub (Desktop GGUF + llama.cpp & Mobile/Web On-Device WebGPU)
+   ========================================================================== */
+function initModelHub() {
+  const dialog = document.getElementById('modelHubDialog');
+  const openBtn = document.getElementById('openModelHubBtn');
+  const closeBtn = document.getElementById('closeModelHubBtn');
+  const grid = document.getElementById('modelHubGrid');
+  const desktopPanel = document.getElementById('desktopEnginePanel');
+  const webgpuPanel = document.getElementById('webgpuEnginePanel');
+  const desktopInfoEl = document.getElementById('desktopEngineInfo');
+  const installEngineBtn = document.getElementById('installDesktopEngineBtn');
+  const importGgufBtn = document.getElementById('importGgufBtn');
+  const openDirBtn = document.getElementById('openModelsDirBtn');
+  const allowLanToggle = document.getElementById('allowLanToggle');
+  const lanHint = document.getElementById('lanEndpointHint');
+  const loadWebGpuBtn = document.getElementById('loadWebGpuQwenBtn');
+  const webgpuStatus = document.getElementById('webgpuStatusText');
+  const progressBox = document.getElementById('hubProgressBox');
+  const progressLabel = document.getElementById('hubProgressLabel');
+  const progressPct = document.getElementById('hubProgressPct');
+  const progressFill = document.getElementById('hubProgressFill');
+  const cancelBtn = document.getElementById('cancelHubDownloadBtn');
+
+  if (!dialog || !openBtn || !grid) return;
+
+  function showProgress(label, pct, showCancel) {
+    if (!progressBox) return;
+    progressBox.hidden = false;
+    if (progressLabel) progressLabel.textContent = label;
+    if (progressPct) progressPct.textContent = `${pct}%`;
+    if (progressFill) progressFill.style.width = `${pct}%`;
+    if (cancelBtn) cancelBtn.hidden = !showCancel;
+  }
+
+  function hideProgress() {
+    if (progressBox) progressBox.hidden = true;
+  }
+
+  async function refreshHub() {
+    let installedFiles = [];
+    if (window.jgptDesktop) {
+      if (desktopPanel) desktopPanel.hidden = false;
+      state.desktopInfo = await window.jgptDesktop.getRuntimeInfo();
+      installedFiles = (state.desktopInfo.installedModels || []).map(m => m.fileName);
+      if (desktopInfoEl) {
+        desktopInfoEl.textContent = state.desktopInfo.engineRunning
+          ? `Aktif menjalankan ${state.desktopInfo.activeModelFile} di port 18081`
+          : state.desktopInfo.engineInstalled
+            ? `Mesin llama.cpp siap (${installedFiles.length} model .gguf terpasang di perangkat)`
+            : 'Klik "Pasang Mesin Offline" satu kali (~18 MB) untuk menjalankan berkas .gguf tanpa aplikasi pihak ketiga.';
+      }
+      if (installEngineBtn) {
+        installEngineBtn.textContent = state.desktopInfo.engineInstalled ? 'Perbarui Mesin' : 'Pasang Mesin Offline';
+      }
+      if (lanHint && state.desktopInfo.lanIps && state.desktopInfo.lanIps.length) {
+        lanHint.textContent = `http://${state.desktopInfo.lanIps[0]}:18081/v1`;
+      }
+    } else if (webgpuPanel) {
+      webgpuPanel.hidden = false;
+      if (!('gpu' in navigator) && webgpuStatus) {
+        webgpuStatus.textContent = 'WebGPU belum aktif di browser ini. Anda tetap bisa menghubungkan J-GPT ke server AI lokal laptop lewat Wi-Fi di menu Pengaturan.';
+      }
+    }
+
+    grid.innerHTML = '';
+    Object.values(JGPT_MODELS).forEach(model => {
+      const isInstalled = installedFiles.includes(model.fileName);
+      const isRunning = state.desktopInfo && state.desktopInfo.engineRunning && state.desktopInfo.activeModelFile === model.fileName;
+
+      const card = document.createElement('article');
+      card.className = 'lg-hub-card';
+      card.innerHTML = `
+        <div>
+          <div class="lg-hub-card-head">
+            <h3>${escapeHtml(model.name)}</h3>
+            <span class="lg-tag-pill">${escapeHtml(model.badge)}</span>
+          </div>
+          <p class="lg-hub-card-desc">${escapeHtml(model.desc)}</p>
+          <p class="lg-hub-card-meta">${escapeHtml(model.minRam)} • ${escapeHtml(model.meta)}</p>
+        </div>
+        <div class="lg-hub-card-actions"></div>
+      `;
+
+      const actionsEl = card.querySelector('.lg-hub-card-actions');
+
+      if (window.jgptDesktop) {
+        if (isInstalled) {
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'lg-action-btn';
+          runBtn.textContent = isRunning ? 'Hentikan Model' : 'Jalankan Offline';
+          runBtn.addEventListener('click', async () => {
+            if (isRunning) {
+              await window.jgptDesktop.stopEngine();
+              state.engineMode = 'ready';
+              updateEngineModeUi('Siap Offline');
+              refreshHub();
+              return;
+            }
+            showProgress(`Memuat ${model.name} ke memori lokal...`, 35, false);
+            const res = await window.jgptDesktop.startEngine({
+              fileName: model.fileName,
+              allowLan: Boolean(allowLanToggle && allowLanToggle.checked)
+            });
+            hideProgress();
+            if (!res.ok) {
+              if (desktopInfoEl) desktopInfoEl.textContent = `Gagal memuat: ${res.error}`;
+            } else {
+              state.engineUrl = res.endpoint;
+              state.engineMode = 'local-api';
+              state.liveModelId = model.fileName;
+              updateEngineModeUi('J-GPT Native Live');
+              const endpointInput = document.getElementById('engineEndpointInput');
+              if (endpointInput) endpointInput.value = res.endpoint;
+              dialog.close();
+            }
+            refreshHub();
+          });
+          actionsEl.appendChild(runBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'lg-mini-pill';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', async () => {
+            await window.jgptDesktop.deleteModel(model.fileName);
+            refreshHub();
+          });
+          actionsEl.appendChild(delBtn);
+        } else {
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'lg-action-btn';
+          dlBtn.textContent = 'Unduh GGUF';
+          dlBtn.addEventListener('click', async () => {
+            showProgress(`Mengunduh ${model.name}...`, 1, true);
+            const res = await window.jgptDesktop.downloadModel({
+              id: model.id,
+              fileName: model.fileName,
+              url: model.ggufUrl
+            });
+            hideProgress();
+            if (!res.ok && desktopInfoEl) {
+              desktopInfoEl.textContent = res.error;
+            }
+            refreshHub();
+          });
+          actionsEl.appendChild(dlBtn);
+        }
+      } else {
+        const link = document.createElement('a');
+        link.href = model.ggufUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'lg-mini-pill';
+        link.textContent = 'Unduh Berkas .gguf';
+        actionsEl.appendChild(link);
+
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'lg-action-btn';
+        useBtn.textContent = 'Pilih Model';
+        useBtn.addEventListener('click', () => {
+          const targetBtn = document.querySelector(`#appModelList [data-model="${model.id}"]`);
+          if (targetBtn) targetBtn.click();
+          dialog.close();
+        });
+        actionsEl.appendChild(useBtn);
+      }
+
+      grid.appendChild(card);
+    });
+  }
+
+  if (window.jgptDesktop) {
+    window.jgptDesktop.onProgress((p) => {
+      const label = p.kind === 'engine'
+        ? `Memasang mesin llama.cpp (${p.downloadedMB} / ${p.totalMB} MB)`
+        : `Mengunduh model (${p.downloadedMB} / ${p.totalMB} MB)`;
+      showProgress(label, p.percent, true);
+    });
+    window.jgptDesktop.onEngineStatus((s) => {
+      if (!s.running && state.engineMode === 'local-api') {
+        state.engineMode = 'ready';
+        updateEngineModeUi('Siap Offline');
+      }
+    });
+  }
+
+  if (installEngineBtn && window.jgptDesktop) {
+    installEngineBtn.addEventListener('click', async () => {
+      showProgress('Mengunduh paket mesin lokal llama.cpp...', 5, true);
+      const res = await window.jgptDesktop.installEngine();
+      hideProgress();
+      if (!res.ok && desktopInfoEl) {
+        desktopInfoEl.textContent = `Gagal memasang mesin: ${res.error}`;
+      }
+      refreshHub();
+    });
+  }
+
+  if (importGgufBtn && window.jgptDesktop) {
+    importGgufBtn.addEventListener('click', async () => {
+      const res = await window.jgptDesktop.importLocalGguf();
+      if (res.ok) refreshHub();
+    });
+  }
+
+  if (openDirBtn && window.jgptDesktop) {
+    openDirBtn.addEventListener('click', () => window.jgptDesktop.openModelsFolder());
+  }
+
+  if (cancelBtn && window.jgptDesktop) {
+    cancelBtn.addEventListener('click', () => window.jgptDesktop.cancelDownload());
+  }
+
+  if (loadWebGpuBtn) {
+    loadWebGpuBtn.addEventListener('click', async () => {
+      if (!('gpu' in navigator)) {
+        if (webgpuStatus) webgpuStatus.textContent = 'Perangkat/browser ini belum mendukung WebGPU. Gunakan aplikasi Desktop J-GPT atau hubungkan ke server LAN.';
+        return;
+      }
+      try {
+        loadWebGpuBtn.disabled = true;
+        showProgress('Menyiapkan engine WebGPU (Qwen 2.5 1.5B)...', 4, false);
+        const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+        state.webllmEngine = await webllm.CreateMLCEngine(JGPT_MODELS.qwen25.webllmId, {
+          initProgressCallback: (report) => {
+            const pct = Math.round((report.progress || 0) * 100);
+            showProgress(report.text || 'Memuat bobot Qwen 2.5 ke GPU...', pct, false);
+          }
+        });
+        hideProgress();
+        state.engineMode = 'webgpu';
+        updateEngineModeUi('WebGPU Offline Live');
+        if (webgpuStatus) webgpuStatus.textContent = 'Qwen 2.5 (1.5B) aktif 100% offline di GPU perangkat Anda.';
+        const qwenBtn = document.querySelector('#appModelList [data-model="qwen25"]');
+        if (qwenBtn) qwenBtn.click();
+        dialog.close();
+      } catch (err) {
+        hideProgress();
+        if (webgpuStatus) webgpuStatus.textContent = `Gagal memuat WebGPU: ${err.message || 'Periksa dukungan GPU browser.'}`;
+      } finally {
+        loadWebGpuBtn.disabled = false;
+      }
+    });
+  }
+
+  openBtn.addEventListener('click', () => {
+    refreshHub();
+    dialog.showModal();
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => {
+    const rect = dialog.getBoundingClientRect();
+    const inside = rect.top <= e.clientY && e.clientY <= rect.top + rect.height && rect.left <= e.clientX && e.clientX <= rect.left + rect.width;
+    if (!inside) dialog.close();
+  });
 }
 
 function renderThreads() {
@@ -496,13 +845,20 @@ async function handleSendMessage(userText) {
 
   const stream = document.getElementById('appChatStream');
   const modelInfo = JGPT_MODELS[state.modelKey];
+  const systemPrompt = (document.getElementById('systemPromptInput') || {}).value || 'Jawab dalam Bahasa Indonesia.';
+
+  const modeLabel = state.engineMode === 'webgpu'
+    ? 'WebGPU Offline Live'
+    : state.engineMode === 'local-api'
+      ? 'Local Engine Live'
+      : `${modelInfo.speed} • Lokal`;
 
   const botWrap = document.createElement('div');
   botWrap.className = 'lg-msg lg-msg-bot';
   botWrap.innerHTML = `
     <div class="lg-msg-meta">
       <span class="lg-msg-author">J-GPT (${escapeHtml(modelInfo.shortName)})</span>
-      <span class="lg-msg-speed">${state.engineConnected ? 'Local API Live' : modelInfo.speed + ' • Lokal'}</span>
+      <span class="lg-msg-speed">${escapeHtml(modeLabel)}</span>
     </div>
     <div class="lg-msg-bubble"><span class="lg-cursor"></span></div>
   `;
@@ -511,39 +867,87 @@ async function handleSendMessage(userText) {
 
   const bubble = botWrap.querySelector('.lg-msg-bubble');
 
-  if (state.engineConnected) {
+  // Mode 1: Real On-Device WebGPU Streaming (WebLLM)
+  if (state.engineMode === 'webgpu' && state.webllmEngine) {
     try {
-      const systemPrompt = (document.getElementById('systemPromptInput') || {}).value || 'Jawab dalam Bahasa Indonesia.';
+      let fullText = '';
+      const chunks = await state.webllmEngine.chat.completions.create({
+        stream: true,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userText }
+        ]
+      });
+      for await (const chunk of chunks) {
+        const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta ? chunk.choices[0].delta.content : '';
+        if (delta) {
+          fullText += delta;
+          bubble.textContent = fullText;
+          stream.scrollTop = stream.scrollHeight;
+        }
+      }
+      thread.messages.push({ role: 'bot', model: 'Qwen 2.5 WebGPU', speed: 'WebGPU Offline Live', text: fullText });
+      saveThreads();
+      return;
+    } catch (_) {}
+  }
+
+  // Mode 2: Real Local llama.cpp / Ollama / LAN API SSE Streaming
+  if (state.engineMode === 'local-api') {
+    try {
       const res = await fetch(`${state.engineUrl}/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: state.liveModelId || modelInfo.apiId,
-          stream: false,
+          stream: true,
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userText }
           ]
         })
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const content = json.choices && json.choices[0] && json.choices[0].message ? json.choices[0].message.content : 'Tidak ada balasan dari server lokal.';
-      bubble.textContent = content;
-      thread.messages.push({
-        role: 'bot',
-        model: modelInfo.shortName,
-        speed: 'Local API Live',
-        text: content
-      });
-      saveThreads();
-      stream.scrollTop = stream.scrollHeight;
-      return;
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(payload);
+            const delta = parsed.choices && parsed.choices[0] && parsed.choices[0].delta ? parsed.choices[0].delta.content : '';
+            if (delta) {
+              fullText += delta;
+              bubble.textContent = fullText;
+              stream.scrollTop = stream.scrollHeight;
+            }
+          } catch (_) {}
+        }
+      }
+
+      if (fullText) {
+        thread.messages.push({ role: 'bot', model: modelInfo.shortName, speed: 'Local Engine Live', text: fullText });
+        saveThreads();
+        return;
+      }
     } catch (_) {
-      state.engineConnected = false;
+      state.engineMode = 'ready';
+      updateEngineModeUi('Siap Offline');
     }
   }
 
+  // Mode 3: Instant Offline Assistant Guide (Before user loads a multi-GB GGUF/WebGPU model)
   const replyHtml = buildIndonesianReply(userText, modelInfo);
   const tokens = tokenizeSafeHtml(replyHtml);
   let idx = 0;
@@ -572,11 +976,10 @@ function buildIndonesianReply(prompt, modelInfo) {
   const q = prompt.toLowerCase();
 
   if (q.includes('liquid') || q.includes('glass') || q.includes('kaca')) {
-    return `<p>Antarmuka <strong>Liquid Glass J-GPT v3.0.0</strong> dibangun dengan lapisan kaca optik translusen nyata:</p>
+    return `<p>Antarmuka <strong>Liquid Glass J-GPT v3.1</strong> berjalan langsung di aplikasi desktop (Windows, macOS, Linux), Android APK, dan iOS PWA:</p>
       <ul>
-        <li><strong>Pulau Kaca Mengambang:</strong> Sidebar, bar atas, dan kapsul input terpisah di atas latar aurora sehingga kedalaman kaca langsung terlihat.</li>
-        <li><strong>Pembiasan Scroll-Behind-Glass:</strong> Pesan yang melintas di balik bar atas dan kotak input terbias secara halus lewat <code>backdrop-filter</code>.</li>
-        <li><strong>Kendali Optik Langsung:</strong> Anda dapat mengubah tema (Ocean, Sunset, Frost) dan slider intensitas blur 12px sampai 44px kapan saja.</li>
+        <li><strong>Desain Mandiri 100% J-GPT:</strong> Seluruh panel terpisah mengambang di atas latar optik aurora dengan specular bevel kaca, sama sekali tidak lagi meniru tampilan aplikasi lama.</li>
+        <li><strong>3 Tema Kaca Hidup:</strong> Coba ganti <strong>Ocean</strong>, <strong>Sunset</strong>, atau <strong>Frost</strong> di kanan atas, serta slider blur 12px sampai 44px di <strong>Pengaturan</strong>.</li>
       </ul>`;
   }
 
@@ -591,28 +994,27 @@ def rata_rata_penjualan(jalur_file):
             total += float(baris["penjualan"])
             jumlah += 1
     return total / jumlah if jumlah else 0.0</code></pre>
-      <p>Seluruh proses pembuatan kode berjalan lokal tanpa mengirim source code Anda ke internet.</p>`;
+      <p>Buka <strong>Model Hub</strong> untuk mengunduh berkas <code>.gguf</code> atau menyalakan <strong>WebGPU</strong> agar pemrosesan AI berjalan penuh pada bobot model asli di perangkat Anda.</p>`;
   }
 
   if (q.includes('sahabat') || q.includes('gemma') || q.includes('banding')) {
-    return `<p>Perbandingan singkat dua model favorit Bahasa Indonesia di <strong>J-GPT v3.0.0</strong>:</p>
+    return `<p>Perbandingan dua model Bahasa Indonesia favorit di <strong>J-GPT v3.1</strong>:</p>
       <ul>
-        <li><strong>Sahabat-AI v1 (9B):</strong> Dilatih khusus kosakata Nusantara, sangat pas untuk artikel formal, surat dinas, dan nuansa budaya lokal.</li>
-        <li><strong>Gemma 3 (4B / 12B):</strong> Lebih hemat RAM (mulai 8 GB) dengan jendela konteks 128K untuk merangkum PDF panjang.</li>
+        <li><strong>Sahabat-AI v1 (8B):</strong> Dilatih khusus kosakata Nusantara, ideal untuk artikel formal, surat resmi, dan pemahaman konteks Indonesia.</li>
+        <li><strong>Gemma 3 (4B):</strong> Lebih hemat RAM (8 GB) dengan jendela konteks 128K token untuk merangkum dokumen panjang.</li>
       </ul>`;
   }
 
-  if (q.includes('koneksi') || q.includes('server') || q.includes('lokal') || q.includes('ollama')) {
-    return `<p>Cara menghubungkan <strong>J-GPT Liquid Glass</strong> ke mesin AI lokal di komputer Anda:</p>
+  if (q.includes('gguf') || q.includes('offline') || q.includes('koneksi') || q.includes('unduh')) {
+    return `<p>Langkah menjalankan model AI asli 100% offline di aplikasi <strong>J-GPT Liquid Glass</strong>:</p>
       <ul>
-        <li>Jalankan server lokal (<strong>J-GPT Engine / Jan</strong> di port <code>1337</code>, <strong>Ollama</strong> di <code>11434</code>, atau <strong>llama-server</strong> di <code>8080</code>).</li>
-        <li>Klik tombol <strong>Pengaturan</strong> di kanan atas, pilih preset port yang aktif, lalu klik <strong>Hubungkan Server Lokal</strong>.</li>
-        <li>Status akan berubah menjadi <strong>Local API Live</strong> dan balasan langsung mengalir dari model GGUF di perangkat Anda.</li>
+        <li><strong>Windows / macOS / Linux:</strong> Klik <strong>Model Hub</strong> di panel kiri -> klik <strong>Pasang Mesin Offline</strong> (1x saja) -> unduh model <code>.gguf</code> pilihan Anda (atau impor file <code>.gguf</code> yang sudah ada) -> klik <strong>Jalankan Offline</strong>.</li>
+        <li><strong>Android & iOS:</strong> Klik <strong>Model Hub</strong> -> jalankan <strong>Qwen 2.5 WebGPU</strong> langsung di perangkat, atau hubungkan ke IP Wi-Fi lokal laptop Anda di menu <strong>Pengaturan</strong>.</li>
       </ul>`;
   }
 
-  return `<p><strong>${escapeHtml(modelInfo.name)}</strong> memproses pertanyaan Anda secara lokal (<em>"${escapeHtml(prompt)}"</em>).</p>
-    <p>Di <strong>J-GPT v3.0.0</strong>, seluruh model sudah dikurasi khusus agar fasih berbahasa Indonesia. Klik <strong>Pengaturan</strong> jika ingin menghubungkan server AI lokal (<code>localhost:1337</code> / <code>11434</code>) atau ganti tema kaca di kanan atas.</p>`;
+  return `<p><strong>${escapeHtml(modelInfo.name)}</strong> siap melayani di <strong>J-GPT v3.1 Liquid Glass</strong> (<em>"${escapeHtml(prompt)}"</em>).</p>
+    <p>Untuk mengaktifkan inferensi bobot model AI lokal penuh tanpa internet, klik <strong>Model Hub</strong> di panel kiri dan unduh model Bahasa Indonesia pilihan Anda (<code>.gguf</code> di Desktop atau <strong>WebGPU</strong> di HP/Browser).</p>`;
 }
 
 function tokenizeSafeHtml(html) {
@@ -631,5 +1033,5 @@ function escapeHtml(text) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/'/g, '&#039;');
 }

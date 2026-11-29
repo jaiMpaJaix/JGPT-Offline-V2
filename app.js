@@ -1,22 +1,24 @@
 /**
- * JGPT-Off Official Website Script
- * Device Auto-Detection, Native Modal Dialogs, RAM Calculator, Mobile Navigation
+ * J-GPT v3.0.0 Official Website Script
+ * OS Auto-Detection, Native Dialogs, Model Filter Tabs, RAM Calculator,
+ * Mobile Navigation, and HTML-Safe Liquid Glass Simulator
  */
 
 document.addEventListener('DOMContentLoaded', () => {
   initOsDetection();
   initModals();
+  initModelFilterTabs();
   initRamCalculator();
   initMobileNav();
   initInteractiveSimulator();
 });
 
 /**
- * 1. Sistem Deteksi OS Otomatis & Penyesuaian Tombol Unduh Utama
+ * 1. Sistem Deteksi OS & Arsitektur (Termasuk Intel vs Apple Silicon)
  */
 function initOsDetection() {
   const userAgent = window.navigator.userAgent.toLowerCase();
-  const platform = window.navigator.platform?.toLowerCase() || '';
+  const platform = (window.navigator.platform || '').toLowerCase();
 
   const mainDownloadBtn = document.getElementById('mainDownloadBtn');
   const mainDownloadText = document.getElementById('mainDownloadText');
@@ -25,217 +27,191 @@ function initOsDetection() {
 
   if (!mainDownloadBtn || !mainDownloadText || !detectedOsDetail) return;
 
-  let osType = 'windows'; // Default fallback
+  let osType = 'windows';
   let osTitle = 'Windows (x64)';
-  let osSub = 'Installer .exe (571 MB) siap unduh';
+  let osSub = 'J-GPT v3.0.0 (.exe, 571 MB)';
   let targetAnchor = '#card-windows';
   let directDownloadUrl = 'https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_x64-setup.exe';
+  let downloadFileName = 'J-GPT-v3.0.0-setup-x64.exe';
   let iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>`;
 
-  // Deteksi macOS
-  if (userAgent.includes('mac') || platform.includes('mac')) {
-    osType = 'mac';
-    const isAppleSilicon = isAppleSiliconDevice();
-    if (isAppleSilicon) {
-      osTitle = 'macOS (Apple Silicon M1-M4)';
-      osSub = 'Berkas Universal .dmg (115 MB) siap unduh';
-    } else {
-      osTitle = 'macOS (Intel)';
-      osSub = 'Berkas Universal .dmg (115 MB) siap unduh';
-    }
-    targetAnchor = '#card-mac';
-    directDownloadUrl = 'https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_universal.dmg';
-    iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.63 1.35-.57.65-1.07 1.72-.93 2.74 1 .08 2.02-.49 2.64-1.24z"/></svg>`;
-  }
-  // Deteksi Linux
-  else if (userAgent.includes('linux') && !userAgent.includes('android')) {
-    osType = 'linux';
-    osTitle = 'Linux (Universal AppImage)';
-    osSub = 'Paket portabel (712 MB) siap unduh';
-    targetAnchor = '#card-linux';
-    directDownloadUrl = 'https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_amd64.AppImage';
-    iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12.002 0c-2.43 0-4.038 1.406-4.038 3.559 0 .809.13 1.714.414 2.64-1.127.842-1.989 2.05-2.408 3.493-.05.174-.083.351-.102.532-1.106.673-1.868 1.838-1.868 3.276 0 1.932 1.378 3.527 3.197 3.87.49 1.956 1.921 3.568 3.805 4.25v2.38h2v-2.38c1.884-.682 3.315-2.294 3.805-4.25 1.819-.343 3.197-1.938 3.197-3.87 0-1.438-.762-2.603-1.868-3.276-.019-.181-.052-.358-.102-.532-.419-1.443-1.281-2.651-2.408-3.493.284-.926.414-1.831.414-2.64C16.04 1.406 14.432 0 12.002 0z"/></svg>`;
-  }
-  // Deteksi Android
-  else if (userAgent.includes('android')) {
-    osType = 'android';
-    osTitle = 'Android (Berkas APK)';
-    osSub = 'Instalasi langsung APK ARM64 (45 MB)';
-    targetAnchor = '#card-android';
-    directDownloadUrl = 'https://github.com/a-ghorbani/pocketpal-ai/releases/download/v1.24.0/app-prod-release.apk';
-    iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993.0001.5511-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.4116 13.8533 8.1 12 8.1s-3.5902.3116-5.1368.8497L4.8409 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"/></svg>`;
-  }
-  // Deteksi iPhone/iPad (iOS)
-  else if (userAgent.includes('iphone') || userAgent.includes('ipad') || (userAgent.includes('mac') && navigator.maxTouchPoints > 1)) {
+  if (userAgent.includes('iphone') || userAgent.includes('ipad') || (userAgent.includes('mac') && navigator.maxTouchPoints > 1)) {
     osType = 'ios';
-    osTitle = 'iOS (Web Companion)';
-    osSub = 'Akses PWA mandiri & host lokal';
+    osTitle = 'iOS & iPadOS';
+    osSub = 'Panduan Web Companion & Local Host';
     targetAnchor = '#card-ios';
     directDownloadUrl = '#card-ios';
+    downloadFileName = '';
     iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-5 21c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm5.25-3H6.75V4h10.5v15z"/></svg>`;
+  } else if (userAgent.includes('android')) {
+    osType = 'android';
+    osTitle = 'Android (APK)';
+    osSub = 'J-GPT v3.0.0 ARM64 (45 MB)';
+    targetAnchor = '#card-android';
+    directDownloadUrl = 'https://github.com/a-ghorbani/pocketpal-ai/releases/download/v1.24.0/app-prod-release.apk';
+    downloadFileName = 'J-GPT-v3.0.0-Android-ARM64.apk';
+    iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993.0001.5511-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.4116 13.8533 8.1 12 8.1s-3.5902.3116-5.1368.8497L4.8409 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"/></svg>`;
+  } else if (userAgent.includes('mac') || platform.includes('mac')) {
+    osType = 'mac';
+    const isAppleSilicon = detectAppleSilicon();
+    osTitle = isAppleSilicon ? 'macOS (Apple Silicon)' : 'macOS (Intel)';
+    osSub = 'J-GPT v3.0.0 Universal (.dmg, 115 MB)';
+    targetAnchor = '#card-mac';
+    directDownloadUrl = 'https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_universal.dmg';
+    downloadFileName = 'J-GPT-v3.0.0-macOS-universal.dmg';
+    iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.62-.75 1.04-1.8 0.92-2.85-.9.04-1.99.6-2.63 1.35-.57.65-1.07 1.72-.93 2.74 1 .08 2.02-.49 2.64-1.24z"/></svg>`;
+  } else if (userAgent.includes('linux')) {
+    osType = 'linux';
+    osTitle = 'Linux (AppImage)';
+    osSub = 'J-GPT v3.0.0 Universal (712 MB)';
+    targetAnchor = '#card-linux';
+    directDownloadUrl = 'https://github.com/janhq/jan/releases/download/v0.8.8/Jan_0.8.8_amd64.AppImage';
+    downloadFileName = 'J-GPT-v3.0.0-linux-x86_64.AppImage';
+    iconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12.002 0c-2.43 0-4.038 1.406-4.038 3.559 0 .809.13 1.714.414 2.64-1.127.842-1.989 2.05-2.408 3.493-.05.174-.083.351-.102.532-1.106.673-1.868 1.838-1.868 3.276 0 1.932 1.378 3.527 3.197 3.87.49 1.956 1.921 3.568 3.805 4.25v2.38h2v-2.38c1.884-.682 3.315-2.294 3.805-4.25 1.819-.343 3.197-1.938 3.197-3.87 0-1.438-.762-2.603-1.868-3.276-.019-.181-.052-.358-.102-.532-.419-1.443-1.281-2.651-2.408-3.493.284-.926.414-1.831.414-2.64C16.04 1.406 14.432 0 12.002 0z"/></svg>`;
   }
 
-  // Terapkan ke UI dan pasang link download langsung
-  mainDownloadText.textContent = `Unduh untuk ${osTitle}`;
+  mainDownloadText.textContent = osType === 'ios' ? 'Akses J-GPT di iOS' : `Unduh J-GPT untuk ${osTitle}`;
   detectedOsDetail.textContent = osSub;
   mainDownloadBtn.setAttribute('href', directDownloadUrl);
-  if (osType !== 'ios') {
-    mainDownloadBtn.setAttribute('download', '');
+  if (downloadFileName) {
+    mainDownloadBtn.setAttribute('download', downloadFileName);
+  } else {
+    mainDownloadBtn.removeAttribute('download');
   }
 
   if (detectedOsIcon) {
     detectedOsIcon.innerHTML = iconSvg;
   }
 
-  // Klik tombol hero memicu download langsung dan scroll halus ke tips instalasi
   mainDownloadBtn.addEventListener('click', () => {
     const targetElement = document.querySelector(targetAnchor);
     if (targetElement) {
       setTimeout(() => {
-        targetElement.scrollIntoView({ behavior: 'smooth' });
-        targetElement.style.transition = 'box-shadow 0.4s ease, border-color 0.4s ease';
+        targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
         targetElement.style.borderColor = 'var(--brand-primary)';
-        targetElement.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.3)';
+        targetElement.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.25)';
         setTimeout(() => {
+          targetElement.style.borderColor = '';
           targetElement.style.boxShadow = '';
-        }, 2500);
-      }, 300);
+        }, 2200);
+      }, 250);
     }
   });
 }
 
-function isAppleSiliconDevice() {
+function detectAppleSilicon() {
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    if (!gl) return true;
+    if (!gl) return false;
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
     if (debugInfo) {
-      const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
-      if (renderer && renderer.includes('Apple')) {
+      const renderer = String(gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) || '');
+      if (/intel|amd|radeon|nvidia/i.test(renderer)) {
+        return false;
+      }
+      if (/apple/i.test(renderer)) {
         return true;
       }
     }
   } catch (err) {
-    // Abaikan jika terblokir oleh browser
+    // Abaikan jika WebGL dinonaktifkan browser
   }
-  return true; // Asumsi default modern Mac
+  return false;
 }
 
 /**
- * 2. Native Modal Dialogs (Memenuhi Standar Modern Web Guidance)
+ * 2. Native Modal Dialogs (Light Dismiss & Keyboard Accessible)
  */
+function attachBackdropDismiss(dialogEl) {
+  dialogEl.addEventListener('click', (e) => {
+    const rect = dialogEl.getBoundingClientRect();
+    const isInside = (
+      rect.top <= e.clientY &&
+      e.clientY <= rect.top + rect.height &&
+      rect.left <= e.clientX &&
+      e.clientX <= rect.left + rect.width
+    );
+    if (!isInside) {
+      dialogEl.close();
+    }
+  });
+}
+
 function initModals() {
-  // OS Selector Dialog
+  // OS Switcher Dialog
   const osDialog = document.getElementById('os-dialog');
   const openOsBtn = document.getElementById('openOsSelectorBtn');
   const closeOsBtn = document.getElementById('closeOsDialogBtn');
 
   if (osDialog && openOsBtn && closeOsBtn) {
-    openOsBtn.addEventListener('click', () => {
-      osDialog.showModal();
-    });
+    openOsBtn.addEventListener('click', () => osDialog.showModal());
+    closeOsBtn.addEventListener('click', () => osDialog.close());
+    attachBackdropDismiss(osDialog);
 
-    closeOsBtn.addEventListener('click', () => {
-      osDialog.close();
-    });
-
-    // Light-dismiss fallback: tutup saat klik area backdrop luar
-    osDialog.addEventListener('click', (e) => {
-      const rect = osDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= e.clientY &&
-        e.clientY <= rect.top + rect.height &&
-        rect.left <= e.clientX &&
-        e.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        osDialog.close();
-      }
-    });
-
-    // Klik opsi di dalam modal menutup dialog dan melompat ke kartu OS
-    const modalItems = osDialog.querySelectorAll('[data-close-dialog="true"]');
-    modalItems.forEach(item => {
-      item.addEventListener('click', (e) => {
+    osDialog.querySelectorAll('[data-close-dialog="true"]').forEach(item => {
+      item.addEventListener('click', () => {
         osDialog.close();
         const targetId = item.getAttribute('href');
-        const targetCard = document.querySelector(targetId);
+        const targetCard = targetId ? document.querySelector(targetId) : null;
         if (targetCard) {
-          setTimeout(() => {
-            targetCard.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
+          setTimeout(() => targetCard.scrollIntoView({ behavior: 'smooth' }), 100);
         }
       });
     });
   }
 
-  // Mobile Installation Guides Modal
+  // Mobile Guides Dialog
   const guideDialog = document.getElementById('guide-dialog');
   const guideContent = document.getElementById('guideDialogContent');
   const guideTitle = document.getElementById('guide-dialog-title');
   const closeGuideBtn = document.getElementById('closeGuideDialogBtn');
   const confirmGuideBtn = document.getElementById('confirmGuideBtn');
-
   const openAndroidBtn = document.getElementById('openAndroidGuideBtn');
   const openIosBtn = document.getElementById('openIosGuideBtn');
 
   if (guideDialog && guideContent) {
     if (closeGuideBtn) closeGuideBtn.addEventListener('click', () => guideDialog.close());
     if (confirmGuideBtn) confirmGuideBtn.addEventListener('click', () => guideDialog.close());
+    attachBackdropDismiss(guideDialog);
 
-    guideDialog.addEventListener('click', (e) => {
-      const rect = guideDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= e.clientY &&
-        e.clientY <= rect.top + rect.height &&
-        rect.left <= e.clientX &&
-        e.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        guideDialog.close();
-      }
-    });
-
-    // Panduan Android
     if (openAndroidBtn) {
       openAndroidBtn.addEventListener('click', () => {
-        if (guideTitle) guideTitle.textContent = 'Panduan Instalasi Android (APK)';
+        if (guideTitle) guideTitle.textContent = 'Panduan Instalasi J-GPT di Android (APK)';
         guideContent.innerHTML = `
           <div class="guide-step">
-            <h4>Langkah 1: Unduh Berkas APK</h4>
-            <p>Klik tombol <strong>Unduh File APK (.apk)</strong> di kartu Android untuk mengambil paket aplikasi terbaru dari halaman rilis GitHub.</p>
+            <h4>Langkah 1: Unduh Berkas APK J-GPT</h4>
+            <p>Klik tombol <strong>Unduh J-GPT APK (.apk)</strong> pada kartu Android untuk mengambil berkas instalasi ARM64 terbaru.</p>
           </div>
           <div class="guide-step">
             <h4>Langkah 2: Izinkan Sumber Tidak Dikenal</h4>
-            <p>Buka <em>Setelan &gt; Keamanan</em> di perangkat Android Anda, lalu aktifkan izin untuk memasang aplikasi dari browser/pengelola berkas (Sideloading).</p>
+            <p>Buka <em>Setelan &gt; Keamanan</em> di perangkat Android Anda, lalu aktifkan izin memasang aplikasi dari browser atau pengelola berkas.</p>
           </div>
           <div class="guide-step">
-            <h4>Langkah 3: Jalankan Model Hemat Memori</h4>
-            <p>Untuk smartphone Android dengan RAM 6 GB - 8 GB, disarankan memilih model <strong>Llama 3.2 1B</strong> atau <strong>Qwen 2.5 1.5B</strong> agar penggunaan baterai tetap irit dan suhu perangkat stabil.</p>
+            <h4>Langkah 3: Pilih Model Fasih Bahasa Indonesia</h4>
+            <p>Untuk ponsel RAM 6 GB hingga 8 GB, gunakan <strong>Qwen 2.5 (1.5B atau 3B)</strong> atau <strong>Gemma 3 (4B Q4)</strong> agar tetap responsif dan irit baterai.</p>
           </div>
         `;
         guideDialog.showModal();
       });
     }
 
-    // Panduan iOS
     if (openIosBtn) {
       openIosBtn.addEventListener('click', () => {
-        if (guideTitle) guideTitle.textContent = 'Panduan Penggunaan iOS (iPhone & iPad)';
+        if (guideTitle) guideTitle.textContent = 'Panduan J-GPT Web Companion untuk iOS';
         guideContent.innerHTML = `
           <div class="guide-step">
-            <h4>Metode 1: PWA Web Companion (Direkomendasikan)</h4>
-            <p>Karena batasan sistem operasi iOS terhadap eksekusi biner AI offline langsung, Anda dapat menjalankan JGPT-Off di komputer (Mac/Windows/Linux) dan mengaksesnya secara instan dari iPhone di jaringan Wi-Fi lokal yang sama:</p>
+            <h4>Metode 1: PWA Web Companion di Wi-Fi Lokal</h4>
+            <p>Jalankan J-GPT di Mac, Windows, atau Linux Anda, lalu akses langsung dari iPhone atau iPad pada jaringan Wi-Fi yang sama:</p>
             <ol>
-              <li>Buka JGPT-Off di komputer Anda dan aktifkan fitur <strong>Local API Server</strong> di menu Pengaturan.</li>
-              <li>Buka peramban Safari di iPhone Anda, lalu masukkan alamat IP komputer Anda (misal: <code>http://192.168.1.15:1337</code>).</li>
-              <li>Ketuk ikon <em>Bagikan (Share)</em> di Safari, lalu pilih <strong>Add to Home Screen (Tambah ke Layar Utama)</strong>.</li>
+              <li>Buka J-GPT di komputer Anda dan aktifkan <strong>Local API Server</strong> pada menu Pengaturan.</li>
+              <li>Buka Safari di iPhone atau iPad, lalu ketik alamat IP lokal komputer (contoh: <code>http://192.168.1.15:1337</code>).</li>
+              <li>Ketuk tombol <em>Share</em> di Safari dan pilih <strong>Add to Home Screen</strong>.</li>
             </ol>
           </div>
           <div class="guide-step">
-            <h4>Metode 2: Rencana TestFlight</h4>
-            <p>Versi biner mandiri khusus iOS saat ini sedang dipersiapkan dan akan didistribusikan melalui Apple TestFlight di repositori GitHub resmi.</p>
+            <h4>Metode 2: Jalur Rilis TestFlight</h4>
+            <p>Versi biner mandiri iOS untuk J-GPT v3 sedang dipersiapkan melalui Apple TestFlight dan akan diumumkan di repositori GitHub resmi.</p>
           </div>
         `;
         guideDialog.showModal();
@@ -243,7 +219,7 @@ function initModals() {
     }
   }
 
-  // Update Guide & Changelog Dialog
+  // Update v3.0.0 Dialog
   const updateDialog = document.getElementById('update-dialog');
   const openUpdateBtn = document.getElementById('openUpdateModalBtn');
   const navUpdateBtn = document.getElementById('navUpdateBtn');
@@ -252,46 +228,85 @@ function initModals() {
 
   if (updateDialog) {
     const showUpdate = () => updateDialog.showModal();
-
     if (openUpdateBtn) openUpdateBtn.addEventListener('click', showUpdate);
     if (navUpdateBtn) navUpdateBtn.addEventListener('click', showUpdate);
-
-    if (closeUpdateBtn) {
-      closeUpdateBtn.addEventListener('click', () => updateDialog.close());
-    }
+    if (closeUpdateBtn) closeUpdateBtn.addEventListener('click', () => updateDialog.close());
+    attachBackdropDismiss(updateDialog);
 
     if (confirmUpdateBtn) {
       confirmUpdateBtn.addEventListener('click', () => {
         updateDialog.close();
         const downloadSection = document.getElementById('unduh');
         if (downloadSection) {
-          setTimeout(() => {
-            downloadSection.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
+          setTimeout(() => downloadSection.scrollIntoView({ behavior: 'smooth' }), 100);
         }
       });
     }
-
-    updateDialog.addEventListener('click', (e) => {
-      const rect = updateDialog.getBoundingClientRect();
-      const isInDialog = (
-        rect.top <= e.clientY &&
-        e.clientY <= rect.top + rect.height &&
-        rect.left <= e.clientX &&
-        e.clientX <= rect.left + rect.width
-      );
-      if (!isInDialog) {
-        updateDialog.close();
-      }
-    });
   }
 }
 
 /**
- * 3. Kalkulator Interaktif Kebutuhan RAM Hardware
+ * Helper Keyboard Arrow Navigation for ARIA Tablists (modern-web-guidance: tabs)
+ */
+function bindTablistKeyboard(tabs, onSelect) {
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('keydown', (e) => {
+      let nextIdx = null;
+      if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+
+      if (nextIdx !== null) {
+        e.preventDefault();
+        tabs[nextIdx].focus();
+        onSelect(tabs[nextIdx]);
+      }
+    });
+  });
+}
+
+/**
+ * 3. Filter Kategori Katalog Model Bahasa Indonesia
+ */
+function initModelFilterTabs() {
+  const filterTabs = Array.from(document.querySelectorAll('.filter-tab-btn'));
+  const cards = Array.from(document.querySelectorAll('#modelCardsGrid .model-spec-card'));
+  const grid = document.getElementById('modelCardsGrid');
+
+  if (!filterTabs.length || !cards.length) return;
+
+  function selectFilter(selectedTab) {
+    const filterKey = selectedTab.getAttribute('data-filter') || 'all';
+    filterTabs.forEach(t => {
+      const isSelected = t === selectedTab;
+      t.setAttribute('aria-selected', String(isSelected));
+      t.setAttribute('tabindex', isSelected ? '0' : '-1');
+    });
+
+    if (grid && selectedTab.id) {
+      grid.setAttribute('aria-labelledby', selectedTab.id);
+    }
+
+    cards.forEach(card => {
+      const cats = (card.getAttribute('data-categories') || '').split(' ');
+      const show = filterKey === 'all' || cats.includes(filterKey);
+      card.hidden = !show;
+    });
+  }
+
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => selectFilter(tab));
+  });
+  bindTablistKeyboard(filterTabs, selectFilter);
+}
+
+/**
+ * 4. Kalkulator Kebutuhan RAM (Hanya Model Fasih Bahasa Indonesia)
  */
 function initRamCalculator() {
-  const tabs = document.querySelectorAll('.ram-tab-btn');
+  const tabs = Array.from(document.querySelectorAll('.ram-tab-btn'));
+  const panel = document.getElementById('calculatorResultPanel');
   const resRamLabel = document.getElementById('resRamLabel');
   const resStatusTag = document.getElementById('resStatusTag');
   const resDesc = document.getElementById('resDesc');
@@ -303,67 +318,69 @@ function initRamCalculator() {
   const ramData = {
     '4': {
       label: 'RAM 4 GB Terpilih',
-      status: 'Mode Hemat Sumber Daya',
-      desc: 'Dapat menjalankan model ultra-ringan dengan kuantisasi Q4. Cocok untuk perangkat lama atau PC kantor ringan.',
-      models: ['Llama 3.2 (1B Q4)', 'Qwen 2.5 (0.5B & 1.5B)', 'SmolLM2 (1.7B)'],
-      advice: '<strong>Tips Kinerja:</strong> Tutup peramban web dan aplikasi berat lain saat menjalankan model agar sistem operasi tidak mengalami throttling memori swap.'
+      status: 'Mode Hemat Memori (Fasih Indonesia)',
+      desc: 'Menjalankan model multibahasa ultra-ringan Qwen 2.5 yang tetap rapi berbahasa Indonesia pada laptop standar atau smartphone.',
+      models: ['Qwen 2.5 (1.5B Q4)', 'Qwen 2.5 (0.5B Instruct)'],
+      advice: '<strong>Tips Kinerja:</strong> Tutup aplikasi latar belakang berat agar sistem tidak memakai swap disk saat memuat model 1.5B.'
     },
     '8': {
       label: 'RAM 8 GB Terpilih',
-      status: 'Sangat Cocok untuk Laptop Harian',
-      desc: 'Kapasitas ini memungkinkan Anda menjalankan model 1B hingga 3B dengan kecepatan penuh, hemat baterai, dan responsif untuk percakapan sehari-hari.',
-      models: ['Llama 3.2 (1B & 3B)', 'Gemma 2 (2B)', 'Phi-3 Mini (3.8B Q4)', 'Qwen 2.5 (1.5B)'],
-      advice: '<strong>Tips Kinerja:</strong> Jika Anda memiliki kartu grafis terintegrasi (seperti Intel Iris Xe atau AMD Radeon 680M/780M), alokasikan minimal 2 GB VRAM di BIOS untuk akselerasi grafis optimal.'
+      status: 'Ideal untuk Laptop Harian & Mobile',
+      desc: 'Menjalankan model multibahasa 3B hingga 4B dengan kecepatan tinggi, hemat baterai, dan Bahasa Indonesia yang sangat lancar.',
+      models: ['Gemma 3 (4B Q4)', 'Qwen 2.5 (3B Instruct)', 'SeaLLMs v3 (7B Q3)'],
+      advice: '<strong>Tips Kinerja:</strong> Pada laptop dengan RAM 8 GB, tutup tab browser berlebih saat menjalankan model 4B agar performa token per detik tetap stabil.'
     },
     '16': {
       label: 'RAM 16 GB Terpilih',
-      status: 'Kapasitas Standar Emas Pengembang',
-      desc: 'Keseimbangan ideal untuk menjalankan model 7B hingga 9B berkualitas tinggi. Mendukung analisis kode kompleks dan dokumen PDF panjang.',
-      models: ['Mistral 7B Instruct', 'Llama 3.1 (8B Instruct)', 'Gemma 2 (9B Q4)', 'Qwen 2.5 Coder (7B)'],
-      advice: '<strong>Tips Kinerja:</strong> Pada Mac Apple Silicon (M1/M2/M3/M4), arsitektur Unified Memory memungkinkan model 8B berjalan dengan kecepatan lebih dari 35 token per detik.'
+      status: 'Standar Emas Bahasa Indonesia & Coding',
+      desc: 'Kapasitas paling ideal untuk Sahabat-AI v1 (9B), SeaLLMs v3 (7B), dan Qwen 2.5 Coder (7B) untuk penulisan dokumen formal maupun pemrograman.',
+      models: ['Sahabat-AI v1 (9B Q4)', 'SeaLLMs v3 (7B Instruct)', 'DeepSeek-R1 Qwen (7B)', 'Qwen 2.5 Coder (7B)'],
+      advice: '<strong>Tips Kinerja:</strong> Pada Mac Apple Silicon (M1-M4), Unified Memory memungkinkan Sahabat-AI 9B berjalan di atas 35 token per detik.'
     },
     '32': {
       label: 'RAM 32 GB+ Terpilih',
-      status: 'Kekuatan Penuh untuk Riset & Model Besar',
-      desc: 'Mampu menjalankan model 14B hingga 32B dengan presisi tinggi, serta mengaktifkan multi-model simultan dan pengindeksan ribuan file sekaligus.',
-      models: ['Qwen 2.5 (14B & 32B)', 'DeepSeek Coder V2 (16B)', 'Mistral NeMo (12B Q8)', 'Command-R (35B Q4)'],
-      advice: '<strong>Tips Kinerja:</strong> Sangat ideal untuk komputer workstation dengan GPU NVIDIA 12GB - 24GB VRAM atau Mac Studio/Pro dengan RAM terpadu besar.'
+      status: 'Workstation & Penalaran Mendalam',
+      desc: 'Mampu menjalankan model 12B hingga 14B dengan presisi tinggi (Q6/Q8), analisis dokumen PDF ratusan halaman, dan penalaran rumit.',
+      models: ['DeepSeek-R1 Qwen (14B)', 'Gemma 3 (12B Q6)', 'Qwen 2.5 Coder (14B)', 'Sahabat-AI v1 (9B Q8)'],
+      advice: '<strong>Tips Kinerja:</strong> Sangat optimal untuk workstation dengan GPU NVIDIA 12-24 GB VRAM atau MacBook Pro / Mac Studio dengan RAM besar.'
     }
   };
 
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-
-      const ramKey = tab.getAttribute('data-ram');
-      const data = ramData[ramKey];
-      if (!data) return;
-
-      resRamLabel.textContent = data.label;
-      resStatusTag.textContent = data.status;
-      resDesc.textContent = data.desc;
-      resAdviceBox.innerHTML = data.advice;
-
-      // Render tags model
-      resTagsContainer.innerHTML = '';
-      data.models.forEach(modelName => {
-        const tag = document.createElement('span');
-        tag.className = 'model-tag-item';
-        tag.textContent = modelName;
-        resTagsContainer.appendChild(tag);
-      });
+  function selectRamTab(selectedTab) {
+    tabs.forEach(t => {
+      const isSelected = t === selectedTab;
+      t.classList.toggle('active', isSelected);
+      t.setAttribute('aria-selected', String(isSelected));
+      t.setAttribute('tabindex', isSelected ? '0' : '-1');
     });
-  });
+
+    if (panel && selectedTab.id) {
+      panel.setAttribute('aria-labelledby', selectedTab.id);
+    }
+
+    const data = ramData[selectedTab.getAttribute('data-ram')];
+    if (!data) return;
+
+    resRamLabel.textContent = data.label;
+    resStatusTag.textContent = data.status;
+    resDesc.textContent = data.desc;
+    resAdviceBox.innerHTML = data.advice;
+
+    resTagsContainer.innerHTML = '';
+    data.models.forEach(modelName => {
+      const tag = document.createElement('span');
+      tag.className = 'model-tag-item';
+      tag.textContent = modelName;
+      resTagsContainer.appendChild(tag);
+    });
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => selectRamTab(tab)));
+  bindTablistKeyboard(tabs, selectRamTab);
 }
 
 /**
- * 4. Navigasi Mobile Responsif
+ * 5. Navigasi Mobile Responsif
  */
 function initMobileNav() {
   const toggleBtn = document.getElementById('mobileNavToggle');
@@ -373,13 +390,11 @@ function initMobileNav() {
 
   toggleBtn.addEventListener('click', () => {
     const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-    toggleBtn.setAttribute('aria-expanded', !isExpanded);
+    toggleBtn.setAttribute('aria-expanded', String(!isExpanded));
     primaryNav.classList.toggle('nav-open');
   });
 
-  // Tutup menu saat salah satu link navigasi ditekan
-  const navLinks = primaryNav.querySelectorAll('.nav-link, .btn');
-  navLinks.forEach(link => {
+  primaryNav.querySelectorAll('.nav-link, .btn').forEach(link => {
     link.addEventListener('click', () => {
       primaryNav.classList.remove('nav-open');
       toggleBtn.setAttribute('aria-expanded', 'false');
@@ -388,13 +403,16 @@ function initMobileNav() {
 }
 
 /**
- * 5. Simulasi Interaktif Playground & Web Terminal JGPT-Off
+ * 6. Simulator Liquid Glass J-GPT v3.0.0 (HTML-Safe Atomic Token Streaming)
  */
 function initInteractiveSimulator() {
-  const modelButtons = document.querySelectorAll('.sidebar-menu .menu-item');
+  const modelButtons = Array.from(document.querySelectorAll('.liquid-model-btn'));
+  const mobileSelect = document.getElementById('mobileModelSelect');
+  const mobileTelemetry = document.getElementById('mobileTelemetryStat');
+  const resetChatBtn = document.getElementById('resetChatBtn');
+
   const activeModelName = document.getElementById('activeModelName');
   const activeModelTag = document.getElementById('activeModelTag');
-  const chatBotBadge = document.getElementById('chatBotBadge');
   const mockRamStat = document.getElementById('mockRamStat');
   const mockSpeedStat = document.getElementById('mockSpeedStat');
 
@@ -405,71 +423,121 @@ function initInteractiveSimulator() {
 
   if (!chatForm || !userInput || !chatStream) return;
 
+  const initialChatMarkup = chatStream.innerHTML;
+  let activeStreamTimer = null;
+
   const modelConfigs = {
-    'llama': {
-      name: 'Llama 3.2 3B',
-      tag: 'Q4_K_M (2.0 GB)',
-      badge: 'JGPT-Off (Llama 3.2)',
-      ram: '3.2 GB / 16 GB',
-      speed: '42 tok/detik'
+    sahabat: {
+      name: 'Sahabat-AI v1 (9B)',
+      tag: 'Q4_K_M • 5.4 GB • Bahasa Indonesia',
+      badge: 'J-GPT (Sahabat-AI v1)',
+      ram: '6.2 GB / 16 GB',
+      speed: '44 tok/detik',
+      shortStat: '44 tok/s • 5.4 GB'
     },
-    'mistral': {
-      name: 'Mistral 7B Instruct',
-      tag: 'Q4_K_M (4.1 GB)',
-      badge: 'JGPT-Off (Mistral 7B)',
+    gemma3: {
+      name: 'Gemma 3 (4B)',
+      tag: 'Q4_K_M • 2.6 GB • 128K Konteks',
+      badge: 'J-GPT (Gemma 3 4B)',
+      ram: '3.8 GB / 16 GB',
+      speed: '56 tok/detik',
+      shortStat: '56 tok/s • 2.6 GB'
+    },
+    qwen25: {
+      name: 'Qwen 2.5 (3B / 7B)',
+      tag: 'Q4_K_M • 2.1 GB • Multibahasa',
+      badge: 'J-GPT (Qwen 2.5)',
+      ram: '3.4 GB / 16 GB',
+      speed: '52 tok/detik',
+      shortStat: '52 tok/s • 2.1 GB'
+    },
+    seallm: {
+      name: 'SeaLLMs v3 (7B)',
+      tag: 'Q4_K_M • 4.5 GB • Asia Tenggara',
+      badge: 'J-GPT (SeaLLMs v3)',
+      ram: '5.5 GB / 16 GB',
+      speed: '39 tok/detik',
+      shortStat: '39 tok/s • 4.5 GB'
+    },
+    deepseek: {
+      name: 'DeepSeek-R1 Qwen (7B)',
+      tag: 'Q4_K_M • 4.7 GB • Penalaran',
+      badge: 'J-GPT (DeepSeek-R1)',
+      ram: '5.9 GB / 16 GB',
+      speed: '34 tok/detik',
+      shortStat: '34 tok/s • 4.7 GB'
+    },
+    qwencoder: {
+      name: 'Qwen 2.5 Coder (7B)',
+      tag: 'Q4_K_M • 4.7 GB • Coding ID',
+      badge: 'J-GPT (Qwen Coder)',
       ram: '5.8 GB / 16 GB',
-      speed: '31 tok/detik'
-    },
-    'gemma': {
-      name: 'Gemma 2 (2B)',
-      tag: 'Q4_K_M (1.6 GB)',
-      badge: 'JGPT-Off (Gemma 2)',
-      ram: '2.8 GB / 16 GB',
-      speed: '48 tok/detik'
-    },
-    'qwen': {
-      name: 'Qwen 2.5 Coder 7B',
-      tag: 'Q4_K_M (4.4 GB)',
-      badge: 'JGPT-Off (Qwen Coder)',
-      ram: '6.1 GB / 16 GB',
-      speed: '29 tok/detik'
+      speed: '37 tok/detik',
+      shortStat: '37 tok/s • 4.7 GB'
     }
   };
 
-  let currentModelKey = 'llama';
+  let currentModelKey = 'sahabat';
 
-  // Ganti model saat tombol sidebar ditekan
+  function switchModel(modelKey, announce = true) {
+    const cfg = modelConfigs[modelKey];
+    if (!cfg) return;
+
+    currentModelKey = modelKey;
+    modelButtons.forEach(btn => {
+      const isActive = btn.getAttribute('data-model') === modelKey;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    if (mobileSelect && mobileSelect.value !== modelKey) {
+      mobileSelect.value = modelKey;
+    }
+    if (activeModelName) activeModelName.textContent = cfg.name;
+    if (activeModelTag) activeModelTag.textContent = cfg.tag;
+    if (mockRamStat) mockRamStat.textContent = cfg.ram;
+    if (mockSpeedStat) mockSpeedStat.textContent = cfg.speed;
+    if (mobileTelemetry) mobileTelemetry.textContent = cfg.shortStat;
+
+    if (announce) {
+      appendSystemNotice(`Model lokal aktif beralih ke ${cfg.name}`);
+    }
+  }
+
   modelButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      modelButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      const modelKey = btn.getAttribute('data-model');
-      const cfg = modelConfigs[modelKey];
-      if (!cfg) return;
-
-      currentModelKey = modelKey;
-      if (activeModelName) activeModelName.textContent = cfg.name;
-      if (activeModelTag) activeModelTag.textContent = cfg.tag;
-      if (chatBotBadge) chatBotBadge.textContent = cfg.badge;
-      if (mockRamStat) mockRamStat.textContent = cfg.ram;
-      if (mockSpeedStat) mockSpeedStat.textContent = cfg.speed;
-
-      // Beri notifikasi kecil di chat
-      appendSystemNotice(`Model aktif dialihkan ke: ${cfg.name}`);
+      const key = btn.getAttribute('data-model');
+      if (key && key !== currentModelKey) switchModel(key, true);
     });
   });
 
-  // Klik chip prompt cepat
+  if (mobileSelect) {
+    mobileSelect.addEventListener('change', (e) => {
+      switchModel(e.target.value, true);
+    });
+  }
+
+  if (resetChatBtn) {
+    resetChatBtn.addEventListener('click', () => {
+      if (activeStreamTimer) {
+        clearInterval(activeStreamTimer);
+        activeStreamTimer = null;
+      }
+      chatStream.innerHTML = initialChatMarkup;
+      chatStream.scrollTop = 0;
+    });
+  }
+
   promptChips.forEach(chip => {
     chip.addEventListener('click', () => {
       const promptText = chip.getAttribute('data-prompt');
-      userInput.value = promptText;
-      triggerSubmit();
+      if (promptText) {
+        userInput.value = promptText;
+        triggerSubmit();
+      }
     });
   });
 
-  // Handle pengiriman chat
   chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
     triggerSubmit();
@@ -479,45 +547,65 @@ function initInteractiveSimulator() {
     const text = userInput.value.trim();
     if (!text) return;
 
-    // 1. Tampilkan pesan user
+    // Hentikan animasi streaming lama jika pengguna mengirim pesan baru
+    if (activeStreamTimer) {
+      clearInterval(activeStreamTimer);
+      activeStreamTimer = null;
+      chatStream.querySelectorAll('.streaming-cursor').forEach(el => el.remove());
+    }
+
     appendUserMessage(text);
     userInput.value = '';
-
-    // 2. Tampilkan respon bot simulasi dengan efek streaming
     simulateBotResponse(text);
   }
 
   function appendUserMessage(text) {
     const msgDiv = document.createElement('div');
     msgDiv.className = 'message user-msg';
-    msgDiv.innerHTML = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.textContent = text;
+    msgDiv.appendChild(bubble);
     chatStream.appendChild(msgDiv);
     chatStream.scrollTop = chatStream.scrollHeight;
   }
 
   function appendSystemNotice(text) {
     const noticeDiv = document.createElement('div');
-    noticeDiv.style.textAlign = 'center';
-    noticeDiv.style.fontSize = '0.72rem';
-    noticeDiv.style.color = 'var(--text-tertiary)';
-    noticeDiv.style.margin = '0.35rem 0';
-    noticeDiv.textContent = `[Sistem] ${text}`;
+    noticeDiv.className = 'sim-system-notice';
+    noticeDiv.textContent = text;
     chatStream.appendChild(noticeDiv);
     chatStream.scrollTop = chatStream.scrollHeight;
   }
 
+  // Memecah HTML menjadi token atomik (tag HTML utuh atau potongan teks) agar tag tidak pernah terpotong
+  function tokenizeSafeHtml(html) {
+    const tokens = [];
+    const parts = html.split(/(<[^>]+>)/g);
+    parts.forEach(part => {
+      if (!part) return;
+      if (part.startsWith('<') && part.endsWith('>')) {
+        tokens.push(part);
+      } else {
+        const words = part.match(/\S+\s*/g) || [part];
+        tokens.push(...words);
+      }
+    });
+    return tokens;
+  }
+
   function simulateBotResponse(query) {
-    const cfg = modelConfigs[currentModelKey] || modelConfigs.llama;
+    const cfg = modelConfigs[currentModelKey] || modelConfigs.sahabat;
 
     const botMsgDiv = document.createElement('div');
     botMsgDiv.className = 'message bot-msg';
     botMsgDiv.innerHTML = `
       <div class="msg-author">
-        <span class="bot-badge">${cfg.badge}</span>
-        <span class="meta-timestamp">${cfg.speed} (Offline)</span>
+        <span class="bot-badge">${escapeHtml(cfg.badge)}</span>
+        <span class="meta-timestamp">${escapeHtml(cfg.speed)} • 100% Offline</span>
       </div>
       <div class="msg-bubble">
-        <span class="bot-text"></span><span class="streaming-cursor"></span>
+        <span class="bot-text"></span><span class="streaming-cursor" aria-hidden="true"></span>
       </div>
     `;
     chatStream.appendChild(botMsgDiv);
@@ -525,57 +613,73 @@ function initInteractiveSimulator() {
 
     const botTextEl = botMsgDiv.querySelector('.bot-text');
     const cursorEl = botMsgDiv.querySelector('.streaming-cursor');
+    const replyHtml = generateSimulatedReply(query, cfg.name);
+    const tokens = tokenizeSafeHtml(replyHtml);
 
-    const replyContent = generateSimulatedReply(query, cfg.name);
-
-    // Streaming typing animation
-    let charIndex = 0;
-    const typingInterval = setInterval(() => {
-      charIndex += 3;
-      if (charIndex >= replyContent.length) {
-        botTextEl.innerHTML = replyContent;
-        if (cursorEl) cursorEl.remove();
-        clearInterval(typingInterval);
-      } else {
-        botTextEl.innerHTML = replyContent.substring(0, charIndex);
+    let idx = 0;
+    let built = '';
+    activeStreamTimer = setInterval(() => {
+      // Gabungkan 2 token sekaligus agar mengalir cepat seperti inferensi lokal
+      for (let step = 0; step < 2 && idx < tokens.length; step++) {
+        built += tokens[idx++];
       }
+      botTextEl.innerHTML = built;
       chatStream.scrollTop = chatStream.scrollHeight;
-    }, 18);
+
+      if (idx >= tokens.length) {
+        if (cursorEl) cursorEl.remove();
+        clearInterval(activeStreamTimer);
+        activeStreamTimer = null;
+      }
+    }, 36);
   }
 
   function generateSimulatedReply(query, modelName) {
     const q = query.toLowerCase();
 
-    if (q.includes('python') || q.includes('kode') || q.includes('code')) {
-      return `Berikut adalah contoh fungsi Python yang Anda minta:<br><br>
-<pre style="background:#0f172a; color:#f8fafc; padding:0.6rem 0.8rem; border-radius:6px; font-family:monospace; font-size:0.8rem; overflow-x:auto;"><code>def filter_unique(items):
-    """Menyaring elemen unik dengan menjaga urutan."""
-    seen = set()
-    return [x for x in items if not (x in seen or seen.add(x))]
-
-# Contoh eksekusi lokal:
-data = ["apel", "jeruk", "apel", "mangga"]
-print(filter_unique(data)) # Hasil: ['apel', 'jeruk', 'mangga']</code></pre><br>
-Semua kode ini dianalisis dan dieksekusi secara lokal oleh ${modelName} tanpa koneksi cloud.`;
+    if (q.includes('sahabat') || q.includes('gemma') || q.includes('banding')) {
+      return `Perbandingan singkat pada <strong>J-GPT v3.0.0</strong>:<br>
+        <ul class="msg-list">
+          <li><strong>Sahabat-AI v1 (9B):</strong> Pilihan terbaik untuk tata bahasa Indonesia alami, surat resmi, dan pemahaman konteks lokal Nusantara.</li>
+          <li><strong>Gemma 3 (4B):</strong> Lebih ringan untuk laptop RAM 8 GB, respons sangat cepat, dan mendukung konteks panjang hingga 128K token.</li>
+        </ul>`;
     }
 
-    if (q.includes('ram') || q.includes('hardware') || q.includes('memori')) {
-      return `Untuk model <strong>${modelName}</strong>:<br>
-- Kuantisasi: <strong>Q4_K_M</strong> (4-bit).<br>
-- Konsumsi RAM aktif: <strong>sekitar 3.2 GB hingga 5.5 GB</strong>.<br>
-- Rekomendasi: Jika laptop Anda memiliki RAM 8 GB atau 16 GB, model ini akan berjalan sangat lancar dan bebas lag.`;
+    if (q.includes('python') || q.includes('kode') || q.includes('code')) {
+      return `Berikut contoh fungsi Python yang ditulis secara lokal oleh <strong>${escapeHtml(modelName)}</strong>:
+        <pre class="sim-code-block"><code>def saring_unik(daftar):
+    """Menghapus duplikat sambil menjaga urutan asli."""
+    hasil = []
+    terlihat = set()
+    for item in daftar:
+        if item not in terlihat:
+            terlihat.add(item)
+            hasil.append(item)
+    return hasil
+
+print(saring_unik(["J-GPT", "Lokal", "J-GPT", "Offline"]))</code></pre>
+        Semua analisis kode berjalan 100% di mesin Anda tanpa koneksi cloud.`;
+    }
+
+    if (q.includes('ram') || q.includes('minimal') || q.includes('spek')) {
+      return `Panduan RAM untuk <strong>J-GPT v3.0.0</strong> (model fasih Bahasa Indonesia):<br>
+        <ul class="msg-list">
+          <li><strong>RAM 4 GB:</strong> Qwen 2.5 (1.5B Q4) berjalan lancar.</li>
+          <li><strong>RAM 8 GB:</strong> Gemma 3 (4B) atau Qwen 2.5 (3B).</li>
+          <li><strong>RAM 16 GB:</strong> Sahabat-AI v1 (9B), SeaLLMs v3 (7B), dan Qwen 2.5 Coder.</li>
+        </ul>`;
     }
 
     if (q.includes('gguf') || q.includes('cpu')) {
-      return `Format <strong>GGUF</strong> adalah standar industri kompresi model AI yang dirancang agar file model dapat langsung dipetakan ke memori (mmap) dan diproses oleh instruksi CPU (seperti AVX2) maupun akselerator grafis GPU (seperti Metal di Mac dan CUDA di Windows/Linux). Hasilnya adalah inferensi yang sangat cepat tanpa boros daya.`;
+      return `Format <strong>GGUF</strong> memungkinkan <strong>J-GPT</strong> memetakan bobot model langsung ke memori RAM (mmap) dan menjalankannya lewat instruksi CPU (AVX2) maupun GPU (Apple Metal / NVIDIA CUDA) secara offline tanpa perlu internet.`;
     }
 
-    return `Pertanyaan Anda: "<em>${escapeHtml(query)}</em>"<br><br>
-Sebagai aplikasi offline, <strong>JGPT-Off</strong> menjalankan inferensi langsung pada prosesor mesin lokal Anda. Tidak ada token yang dikirim ke internet, sehingga percakapan Anda tetap aman dan privat. Silakan unduh versi installer di bawah untuk merasakan performa penuh di komputer Anda!`;
+    return `Diterima oleh <strong>${escapeHtml(modelName)}</strong> di <strong>J-GPT v3.0.0</strong>:<br><br>
+      Pertanyaan Anda ("<em>${escapeHtml(query)}</em>") diproses dengan arsitektur lokal tanpa mengirim data ke server eksternal. Unduh J-GPT v3.0.0 di bawah untuk menjalankan model penuh secara offline di perangkat Anda.`;
   }
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (m) => ({
+    return String(str).replace(/[&<>"']/g, (m) => ({
       '&': '&amp;',
       '<': '&lt;',
       '>': '&gt;',

@@ -1,22 +1,25 @@
 {
-  "name": "jgpt-offline-v2",
-  "version": "1.0.0",
-  "description": "JGPT-Offline V2: 100% Offline AI Assistant for All Devices",
+  "name": "j-gpt",
+  "productName": "J-GPT",
+  "version": "3.0.0",
+  "description": "J-GPT v3.0.0: Asisten AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass",
   "main": "main.js",
   "scripts": {
     "start": "npx electron .",
-    "build": "echo 'Web ready for GitHub Pages'",
+    "build": "echo 'J-GPT v3.0.0 web ready for GitHub Pages'",
     "package:mac": "npx electron-builder --mac",
     "package:win": "npx electron-builder --win",
     "package:linux": "npx electron-builder --linux"
   },
   "keywords": [
+    "j-gpt",
     "ai",
     "offline-ai",
-    "chatgpt-alternative",
-    "local-llm",
-    "llama",
-    "mistral",
+    "bahasa-indonesia-llm",
+    "sahabat-ai",
+    "gemma-3",
+    "qwen-2.5",
+    "liquid-glass",
     "electron"
   ],
   "author": "jaiMpaJaix",

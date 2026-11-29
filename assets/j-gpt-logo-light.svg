@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Clean Light Studio Background matching JGPT-Offline V2 official website -->
+    <radialGradient id="bgLight" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F1F5F9" />
+    </radialGradient>
+
+    <!-- Royal Cobalt Blue matching website primary accent -->
+    <linearGradient id="accentCobalt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+
+    <!-- Precision 45-degree architectural split masks -->
+    <clipPath id="clipDarkShell">
+      <polygon points="0,0 822,0 444,1024 0,1024" />
+    </clipPath>
+    <clipPath id="clipCobaltShell">
+      <polygon points="878,0 1024,0 1024,1024 500,1024" />
+    </clipPath>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1024" height="1024" fill="url(#bgLight)" />
+
+  <!-- Structural Local-Core Processor Frame (604x604, centered -> 100% circle-safe!) -->
+  <!-- Deep Slate Charcoal Left/Top Enclosure Shell -->
+  <rect x="210" y="210" width="604" height="604" rx="126" ry="126"
+        fill="none" stroke="#0F172A" stroke-width="54"
+        clip-path="url(#clipDarkShell)" />
+
+  <!-- Cobalt Blue Right/Bottom Accent Shell -->
+  <rect x="210" y="210" width="604" height="604" rx="126" ry="126"
+        fill="none" stroke="url(#accentCobalt)" stroke-width="54"
+        clip-path="url(#clipCobaltShell)" />
+
+  <!-- Engineered Geometric Monogram "J" -->
+  <path d="M 410 340
+           H 556
+           V 562
+           C 556 644, 496 696, 422 696
+           C 350 696, 304 652, 304 578
+           H 376
+           C 376 614, 396 632, 424 632
+           C 458 632, 480 608, 480 562
+           V 406
+           H 410
+           Z"
+        fill="#0F172A" />
+
+  <!-- Active Offline Local Engine Core Dot (Emerald Green) -->
+  <circle cx="654" cy="390" r="44" fill="#10B981" />
+</svg>

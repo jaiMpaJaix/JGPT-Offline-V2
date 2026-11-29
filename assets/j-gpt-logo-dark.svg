@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Deep Midnight Navy radial studio background matching JGPT-Offline V2 promo -->
+    <radialGradient id="bgDark" cx="50%" cy="46%" r="60%">
+      <stop offset="0%" stop-color="#0E1E42" />
+      <stop offset="58%" stop-color="#071024" />
+      <stop offset="100%" stop-color="#040814" />
+    </radialGradient>
+
+    <!-- Electric Cobalt Blue gradient for structural accent shell -->
+    <linearGradient id="accentBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E8BFF" />
+      <stop offset="100%" stop-color="#005CE6" />
+    </linearGradient>
+
+    <!-- Subtle emerald local engine glow -->
+    <radialGradient id="emeraldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.52" />
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Precision 45-degree architectural split masks for the processor frame -->
+    <!-- Line passes diagonally from upper-right (760, 210) to lower-center (475, 845), cleanly splitting the rounded square -->
+    <clipPath id="clipWhiteShell">
+      <polygon points="0,0 822,0 444,1024 0,1024" />
+    </clipPath>
+    <clipPath id="clipBlueShell">
+      <polygon points="878,0 1024,0 1024,1024 500,1024" />
+    </clipPath>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1024" height="1024" fill="url(#bgDark)" />
+
+  <!-- Structural Local-Core Processor Frame (604x604, centered at 512,512 -> 100% circle-safe!) -->
+  <!-- White Left/Top Enclosure Shell -->
+  <rect x="210" y="210" width="604" height="604" rx="126" ry="126"
+        fill="none" stroke="#FFFFFF" stroke-width="54"
+        clip-path="url(#clipWhiteShell)" />
+
+  <!-- Electric Blue Right/Bottom Accent Shell -->
+  <rect x="210" y="210" width="604" height="604" rx="126" ry="126"
+        fill="none" stroke="url(#accentBlue)" stroke-width="54"
+        clip-path="url(#clipBlueShell)" />
+
+  <!-- Engineered Geometric Monogram "J" -->
+  <path d="M 410 340
+           H 556
+           V 562
+           C 556 644, 496 696, 422 696
+           C 350 696, 304 652, 304 578
+           H 376
+           C 376 614, 396 632, 424 632
+           C 458 632, 480 608, 480 562
+           V 406
+           H 410
+           Z"
+        fill="#FFFFFF" />
+
+  <!-- Active Offline Local Engine Core Dot (Emerald Green) -->
+  <circle cx="654" cy="390" r="96" fill="url(#emeraldGlow)" />
+  <circle cx="654" cy="390" r="44" fill="#10B981" />
+</svg>

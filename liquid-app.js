@@ -1,11 +1,11 @@
 /**
- * J-GPT v3.1.0 Multi-Device Liquid Glass Application Script
- * Runs identically across Windows (.exe), macOS (.dmg), Linux (.AppImage/.deb),
- * Android (.apk via Capacitor), and iOS/Web (PWA + Service Worker).
- * Supports 3 real offline AI modes:
- * 1) Desktop Native llama.cpp + GGUF Model Manager (window.jgptDesktop)
- * 2) On-Device WebGPU Offline Engine (WebLLM lazy module)
- * 3) Local / LAN OpenAI-compatible Server SSE Streaming (:18081 / :11434 / :8080)
+ * J-GPT v3.2.0 Multi-Device Ultra-Clean Liquid Glass App (iOS 27 Inspired)
+ * - Launch splash animation (respecting prefers-reduced-motion & getAnimations())
+ * - All 6 Hugging Face GGUF URLs verified HTTP 302
+ * - Custom imported .gguf models shown & runnable in Model Hub
+ * - Auto-detection of running local servers (:18081, :11434, :1337, :8080)
+ * - WebGPU On-Device 3-model selector (Qwen 2.5 1.5B, 3B, Coder 1.5B)
+ * - Real SSE streaming + JSON fallback + safe Markdown & code copy buttons
  */
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
@@ -19,19 +19,18 @@ if ('serviceWorker' in navigator && !window.jgptDesktop && location.protocol.sta
 }
 
 const JGPT_MODELS = {
-  sahabat: {
-    id: 'sahabat',
-    name: 'Sahabat-AI v1 (8B)',
-    shortName: 'Sahabat-AI v1',
-    badge: '8B ID',
-    meta: 'Q4_K_M • 4.9 GB • Khusus Bahasa Indonesia',
-    desc: 'Dilatih khusus kosakata dan konteks budaya Indonesia (GoTo & AI Singapore).',
-    ram: '6.2 GB / 16 GB',
-    minRam: '16 GB RAM',
-    speed: '44 tok/detik',
-    apiId: 'sahabat-ai-v1-8b',
-    fileName: 'llama3-8b-cpt-sahabatai-v1-instruct-q4_k_m.gguf',
-    ggufUrl: 'https://huggingface.co/bartowski/llama3-8b-cpt-sahabatai-v1-instruct-GGUF/resolve/main/llama3-8b-cpt-sahabatai-v1-instruct-Q4_K_M.gguf'
+  qwen25: {
+    id: 'qwen25',
+    name: 'Qwen 2.5 (1.5B)',
+    shortName: 'Qwen 2.5',
+    badge: '1.5B',
+    meta: 'Q4_K_M • 1.0 GB • Super Cepat & WebGPU',
+    desc: 'Paling ringan (RAM 4-8 GB) dan fasih Bahasa Indonesia. Cocok untuk laptop harian dan HP.',
+    minRam: '4-8 GB RAM',
+    speed: '62 tok/detik',
+    apiId: 'qwen2.5:1.5b',
+    fileName: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
+    ggufUrl: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf'
   },
   gemma3: {
     id: 'gemma3',
@@ -39,54 +38,49 @@ const JGPT_MODELS = {
     shortName: 'Gemma 3',
     badge: '4B • 128K',
     meta: 'Q4_K_M • 2.5 GB • Konteks 128K',
-    desc: 'Model ringan Google DeepMind yang fasih Bahasa Indonesia dengan konteks 128K token.',
-    ram: '3.8 GB / 16 GB',
+    desc: 'Model ringan Google DeepMind yang fasih Bahasa Indonesia dengan jendela konteks 128K token.',
     minRam: '8 GB RAM',
     speed: '56 tok/detik',
-    apiId: 'gemma-3-4b-it',
-    fileName: 'gemma-3-4b-it-Q4_K_M.gguf',
+    apiId: 'gemma3:4b',
+    fileName: 'google_gemma-3-4b-it-Q4_K_M.gguf',
     ggufUrl: 'https://huggingface.co/bartowski/google_gemma-3-4b-it-GGUF/resolve/main/google_gemma-3-4b-it-Q4_K_M.gguf'
   },
-  qwen25: {
-    id: 'qwen25',
-    name: 'Qwen 2.5 (1.5B / 3B)',
-    shortName: 'Qwen 2.5',
-    badge: '1.5B / 3B',
-    meta: 'Q4_K_M • 1.0 GB • Super Cepat & WebGPU',
-    desc: 'Ringan untuk laptop RAM 4-8 GB dan ponsel, sangat rapi berbahasa Indonesia.',
-    ram: '2.4 GB / 8 GB',
-    minRam: '4-8 GB RAM',
-    speed: '62 tok/detik',
-    apiId: 'qwen2.5-1.5b-instruct',
-    fileName: 'qwen2.5-1.5b-instruct-q4_k_m.gguf',
-    ggufUrl: 'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
-    webllmId: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC'
+  sahabat: {
+    id: 'sahabat',
+    name: 'Sahabat-AI v1 (8B)',
+    shortName: 'Sahabat-AI v1',
+    badge: '8B ID',
+    meta: 'Q4_K_M • 4.9 GB • Khusus Indonesia',
+    desc: 'Dilatih khusus kosakata, tata bahasa formal, dan konteks budaya Indonesia (GoTo & AI Singapore).',
+    minRam: '16 GB RAM',
+    speed: '44 tok/detik',
+    apiId: 'sahabat-ai-v1-8b',
+    fileName: 'llama3-8b-cpt-sahabatai-v1-instruct-q4_k_m.gguf',
+    ggufUrl: 'https://huggingface.co/Kondara/llama3-8b-cpt-sahabatai-v1-instruct-Q4_K_M-GGUF/resolve/main/llama3-8b-cpt-sahabatai-v1-instruct-q4_k_m.gguf'
   },
   seallm: {
     id: 'seallm',
     name: 'SeaLLMs v3 (7B)',
     shortName: 'SeaLLMs v3',
     badge: '7B SEA',
-    meta: 'Q4_K_M • 4.6 GB • Spesialis Asia Tenggara',
+    meta: 'Q4_K_M • 4.6 GB • Asia Tenggara',
     desc: 'Dioptimalkan khusus untuk Bahasa Indonesia, Melayu, dan bahasa Asia Tenggara.',
-    ram: '5.8 GB / 16 GB',
     minRam: '16 GB RAM',
     speed: '39 tok/detik',
     apiId: 'seallms-v3-7b-chat',
-    fileName: 'SeaLLMs-v3-7B-Chat-Q4_K_M.gguf',
-    ggufUrl: 'https://huggingface.co/bartowski/SeaLLMs-v3-7B-Chat-GGUF/resolve/main/SeaLLMs-v3-7B-Chat-Q4_K_M.gguf'
+    fileName: 'SeaLLMs-v3-7B-Chat.Q4_K_M.gguf',
+    ggufUrl: 'https://huggingface.co/QuantFactory/SeaLLMs-v3-7B-Chat-GGUF/resolve/main/SeaLLMs-v3-7B-Chat.Q4_K_M.gguf'
   },
   deepseek: {
     id: 'deepseek',
     name: 'DeepSeek-R1 Qwen (7B)',
     shortName: 'DeepSeek-R1',
     badge: '7B Nalar',
-    meta: 'Q4_K_M • 4.7 GB • Penalaran Mendalam',
-    desc: 'Model penalaran matematika, logika, dan analisis langkah-demi-langkah.',
-    ram: '5.9 GB / 16 GB',
+    meta: 'Q4_K_M • 4.7 GB • Penalaran',
+    desc: 'Model penalaran matematika, logika, dan analisis langkah-demi-langkah dalam Bahasa Indonesia.',
     minRam: '16 GB RAM',
     speed: '34 tok/detik',
-    apiId: 'deepseek-r1-distill-qwen-7b',
+    apiId: 'deepseek-r1:7b',
     fileName: 'DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf',
     ggufUrl: 'https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf'
   },
@@ -95,24 +89,23 @@ const JGPT_MODELS = {
     name: 'Qwen 2.5 Coder (7B)',
     shortName: 'Qwen 2.5 Coder',
     badge: '7B Coder',
-    meta: 'Q4_K_M • 4.7 GB • Pemrograman Indonesia',
-    desc: 'Asisten coding 90+ bahasa pemrograman dengan penjelasan Bahasa Indonesia.',
-    ram: '5.8 GB / 16 GB',
+    meta: 'Q4_K_M • 4.7 GB • Coding ID',
+    desc: 'Asisten coding 90+ bahasa pemrograman dengan penjelasan Bahasa Indonesia yang rapi.',
     minRam: '16 GB RAM',
     speed: '37 tok/detik',
-    apiId: 'qwen2.5-coder-7b-instruct',
+    apiId: 'qwen2.5-coder:7b',
     fileName: 'qwen2.5-coder-7b-instruct-q4_k_m.gguf',
     ggufUrl: 'https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/main/qwen2.5-coder-7b-instruct-q4_k_m.gguf'
   }
 };
 
-const STORAGE_KEY = 'jgpt_v3_liquid_threads';
-const PREF_KEY = 'jgpt_v3_liquid_prefs';
+const STORAGE_KEY = 'jgpt_v32_liquid_threads';
+const PREF_KEY = 'jgpt_v32_liquid_prefs';
 
 const state = {
-  modelKey: 'sahabat',
-  theme: 'ocean',
-  blurPx: 28,
+  modelKey: 'qwen25',
+  theme: 'daylight',
+  blurPx: 34,
   engineUrl: 'http://127.0.0.1:18081/v1',
   engineMode: 'ready', // 'ready' | 'local-api' | 'webgpu'
   liveModelId: '',
@@ -124,13 +117,13 @@ const state = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-  detectNativeShell();
   loadPreferences();
   loadThreads();
   applyTheme(state.theme);
   applyBlur(state.blurPx);
-  initPointerCaustics();
-  initSidebarDrawer();
+  runLaunchSplash();
+  detectNativeShellAndServers();
+  initSidebarControl();
   initModelControls();
   initThemeControls();
   initSettingsPopover();
@@ -140,7 +133,43 @@ document.addEventListener('DOMContentLoaded', () => {
   renderActiveThread();
 });
 
-async function detectNativeShell() {
+/* ==========================================================================
+   iOS 27 Launch Splash Controller (Safe for Reduced Motion)
+   ========================================================================== */
+function runLaunchSplash() {
+  const splash = document.getElementById('lgSplash');
+  const shell = document.getElementById('lgAppShell');
+  if (!splash) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) {
+    splash.remove();
+    return;
+  }
+
+  setTimeout(() => {
+    splash.classList.add('is-done');
+    if (shell) shell.classList.add('is-entering');
+
+    const anims = typeof splash.getAnimations === 'function' ? splash.getAnimations() : [];
+    if (!anims.length) {
+      splash.remove();
+      return;
+    }
+
+    const cleanup = () => {
+      if (splash.parentNode) splash.remove();
+      if (shell) shell.classList.remove('is-entering');
+    };
+    splash.addEventListener('transitionend', cleanup, { once: true });
+    setTimeout(cleanup, 650);
+  }, 820);
+}
+
+/* ==========================================================================
+   Native Shell & Auto-Detection of Running Local Servers
+   ========================================================================== */
+async function detectNativeShellAndServers() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || Boolean(window.navigator.standalone);
   const isCapacitor = Boolean(window.Capacitor);
   const isDesktop = Boolean(window.jgptDesktop);
@@ -165,8 +194,37 @@ async function detectNativeShell() {
         state.engineUrl = info.endpoint;
         state.engineMode = 'local-api';
         state.liveModelId = info.activeModelFile || JGPT_MODELS[state.modelKey].apiId;
-        updateEngineModeUi('J-GPT Native Live');
+        updateEngineModeUi('J-GPT Native Live', info.activeModelFile || 'Mesin Lokal Aktif');
+        return;
       }
+    } catch (_) {}
+  }
+
+  // Silently probe common local OpenAI-compatible AI servers so existing engines connect automatically
+  const candidates = Array.from(new Set([
+    state.engineUrl,
+    'http://127.0.0.1:18081/v1',
+    'http://127.0.0.1:11434/v1',
+    'http://127.0.0.1:1337/v1',
+    'http://127.0.0.1:8080/v1'
+  ])).filter(Boolean);
+
+  for (const base of candidates) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 900);
+      const res = await fetch(`${base.replace(/\/+$/, '')}/models`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const firstModel = data && Array.isArray(data.data) && data.data[0] ? data.data[0].id : JGPT_MODELS[state.modelKey].apiId;
+      state.engineUrl = base.replace(/\/+$/, '');
+      state.engineMode = 'local-api';
+      state.liveModelId = firstModel;
+      const endpointInput = document.getElementById('engineEndpointInput');
+      if (endpointInput) endpointInput.value = state.engineUrl;
+      updateEngineModeUi('Server Lokal Aktif', firstModel);
+      return;
     } catch (_) {}
   }
 }
@@ -176,8 +234,8 @@ function loadPreferences() {
     const raw = localStorage.getItem(PREF_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
-    if (saved.theme && ['ocean', 'sunset', 'frost'].includes(saved.theme)) state.theme = saved.theme;
-    if (saved.blurPx && Number(saved.blurPx) >= 12 && Number(saved.blurPx) <= 44) state.blurPx = Number(saved.blurPx);
+    if (saved.theme && ['daylight', 'midnight', 'aurora'].includes(saved.theme)) state.theme = saved.theme;
+    if (saved.blurPx && Number(saved.blurPx) >= 16 && Number(saved.blurPx) <= 48) state.blurPx = Number(saved.blurPx);
     if (saved.modelKey && JGPT_MODELS[saved.modelKey]) state.modelKey = saved.modelKey;
     if (saved.engineUrl) state.engineUrl = saved.engineUrl;
   } catch (_) {}
@@ -197,21 +255,16 @@ function savePreferences() {
 function createInitialThread() {
   return {
     id: 'thread-' + Date.now(),
-    title: 'Selamat Datang di J-GPT v3.1',
+    title: 'Selamat Datang di J-GPT v3.2',
     messages: [
       {
-        role: 'user',
-        text: 'Halo J-GPT! Bagaimana cara menjalankan model AI offline di aplikasi Liquid Glass ini?'
-      },
-      {
         role: 'bot',
-        model: 'Sahabat-AI v1 (8B)',
-        speed: '44 tok/detik • 100% Lokal',
-        html: `<p>Selamat datang di aplikasi mandiri <strong>J-GPT v3.1 Liquid Glass</strong> untuk Windows, macOS, Linux, Android, dan iOS!</p>
+        model: 'J-GPT v3.2',
+        speed: 'Liquid Glass • Siap Offline',
+        html: `<p>Selamat datang di <strong>J-GPT v3.2 Liquid Glass</strong>. Tampilan dirancang ulang lebih bersih ala iOS 27 dengan perbaikan penuh pada mesin AI lokal:</p>
           <ul>
-            <li><strong>Bukan Tampilan Jan:</strong> Antarmuka ini 100% dibangun ulang dengan pulau kaca translusen, 3 tema optik (<strong>Ocean</strong>, <strong>Sunset</strong>, <strong>Frost</strong>), dan slider blur kaca di menu <strong>Pengaturan</strong>.</li>
-            <li><strong>Model Hub Offline:</strong> Klik tombol <strong>Model Hub</strong> di panel kiri untuk mengunduh langsung berkas <code>.gguf</code> Bahasa Indonesia (Sahabat-AI, Gemma 3, Qwen 2.5, SeaLLMs v3, DeepSeek-R1) atau menyalakan <strong>WebGPU On-Device</strong> langsung di perangkat Anda.</li>
-            <li><strong>Terhubung Antar-Device:</strong> Di desktop, aktifkan berbagi Wi-Fi lokal agar aplikasi Android & iOS J-GPT ikut terhubung tanpa internet.</li>
+            <li><strong>Aktifkan AI Offline Asli:</strong> Klik <strong>Model Hub</strong> di panel kiri (atau kapsul model di atas) untuk memasang mesin <code>llama.cpp</code>, mengunduh atau mengimpor berkas <code>.gguf</code> Bahasa Indonesia, atau menjalankan <strong>Qwen 2.5 WebGPU</strong> langsung di perangkat.</li>
+            <li><strong>3 Tema Kaca Bersih:</strong> Coba beralih antara <strong>Daylight</strong>, <strong>Midnight</strong>, dan <strong>Aurora</strong> di kanan atas.</li>
           </ul>`
       }
     ]
@@ -245,16 +298,24 @@ function getActiveThread() {
   return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
 }
 
-function updateEngineModeUi(label) {
+function updateEngineModeUi(label, detailText) {
   const badge = document.getElementById('engineModeBadge');
   const statusEl = document.getElementById('engineConnectStatus');
+  const speedEl = document.getElementById('appSpeedStat');
+  const topMeta = document.getElementById('topbarModelMeta');
   if (badge) badge.textContent = label;
   if (statusEl) statusEl.textContent = label;
+  if (detailText && speedEl) speedEl.textContent = detailText;
+  if (detailText && topMeta) topMeta.textContent = `${label} • ${detailText}`;
 }
 
 function applyTheme(theme) {
   state.theme = theme;
   document.documentElement.setAttribute('data-glass-theme', theme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', theme === 'daylight' ? '#eaf1fb' : theme === 'midnight' ? '#090d16' : '#071933');
+  }
   document.querySelectorAll('[data-theme-pick]').forEach(btn => {
     const active = btn.getAttribute('data-theme-pick') === theme;
     btn.classList.toggle('active', active);
@@ -273,38 +334,37 @@ function applyBlur(px) {
   savePreferences();
 }
 
-function initPointerCaustics() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelectorAll('.lg-island').forEach(island => {
-    island.addEventListener('pointermove', e => {
-      const rect = island.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      island.style.setProperty('--gx', `${x.toFixed(1)}%`);
-      island.style.setProperty('--gy', `${y.toFixed(1)}%`);
-    });
-  });
-}
-
-function initSidebarDrawer() {
+function initSidebarControl() {
   const sidebar = document.getElementById('lgSidebar');
-  const openBtn = document.getElementById('openSidebarBtn');
+  const toggleBtn = document.getElementById('toggleSidebarBtn');
   const closeBtn = document.getElementById('closeSidebarBtn');
   const backdrop = document.getElementById('sidebarBackdrop');
 
-  if (!sidebar || !openBtn || !backdrop) return;
+  if (!sidebar || !toggleBtn || !backdrop) return;
 
-  function setDrawer(open) {
+  const isMobile = () => window.innerWidth <= 960;
+
+  function setMobileDrawer(open) {
     sidebar.classList.toggle('is-open', open);
     backdrop.hidden = !open;
-    openBtn.setAttribute('aria-expanded', String(open));
+    toggleBtn.setAttribute('aria-expanded', String(open));
   }
 
-  openBtn.addEventListener('click', () => setDrawer(true));
-  if (closeBtn) closeBtn.addEventListener('click', () => setDrawer(false));
-  backdrop.addEventListener('click', () => setDrawer(false));
+  toggleBtn.addEventListener('click', () => {
+    if (isMobile()) {
+      setMobileDrawer(!sidebar.classList.contains('is-open'));
+    } else {
+      const collapsed = document.documentElement.getAttribute('data-sidebar-collapsed') === 'true';
+      document.documentElement.setAttribute('data-sidebar-collapsed', String(!collapsed));
+      toggleBtn.setAttribute('aria-expanded', String(collapsed));
+    }
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', () => setMobileDrawer(false));
+  backdrop.addEventListener('click', () => setMobileDrawer(false));
+
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && sidebar.classList.contains('is-open')) setDrawer(false);
+    if (e.key === 'Escape' && sidebar.classList.contains('is-open')) setMobileDrawer(false);
   });
 }
 
@@ -312,10 +372,8 @@ function initModelControls() {
   const buttons = Array.from(document.querySelectorAll('#appModelList .lg-model-item'));
   const topName = document.getElementById('topbarModelName');
   const topMeta = document.getElementById('topbarModelMeta');
-  const ramStat = document.getElementById('appRamStat');
-  const speedStat = document.getElementById('appSpeedStat');
 
-  function selectModel(key, announce) {
+  async function selectModel(key, announce) {
     const info = JGPT_MODELS[key];
     if (!info) return;
     state.modelKey = key;
@@ -327,15 +385,32 @@ function initModelControls() {
     });
 
     if (topName) topName.textContent = info.name;
-    if (topMeta) topMeta.textContent = info.meta;
-    if (ramStat) ramStat.textContent = info.ram;
-    if (speedStat) speedStat.textContent = info.speed;
+    if (topMeta && state.engineMode === 'ready') {
+      topMeta.textContent = `${info.meta} • Klik untuk Model Hub`;
+    }
 
     savePreferences();
 
+    // If running on Desktop and this exact model GGUF is already downloaded, auto-switch engine to it!
+    if (announce && window.jgptDesktop && state.desktopInfo) {
+      const installed = (state.desktopInfo.installedModels || []).find(m => m.fileName === info.fileName);
+      if (installed && state.desktopInfo.engineInstalled && state.desktopInfo.activeModelFile !== info.fileName) {
+        updateEngineModeUi('Memuat Model...', info.name);
+        const res = await window.jgptDesktop.startEngine({ fileName: info.fileName, allowLan: false });
+        if (res.ok) {
+          state.engineUrl = res.endpoint;
+          state.engineMode = 'local-api';
+          state.liveModelId = info.fileName;
+          updateEngineModeUi('J-GPT Native Live', info.name);
+        } else {
+          updateEngineModeUi('Gagal Memuat', res.error || 'Cek Model Hub');
+        }
+      }
+    }
+
     if (announce) {
       const thread = getActiveThread();
-      thread.messages.push({ role: 'system', text: `Model aktif beralih ke ${info.name}` });
+      thread.messages.push({ role: 'system', text: `Model aktif: ${info.name}` });
       saveThreads();
       renderActiveThread();
     }
@@ -407,7 +482,7 @@ function initSettingsPopover() {
       const base = endpointInput.value.trim().replace(/\/+$/, '');
       state.engineUrl = base;
       savePreferences();
-      statusEl.textContent = 'Memeriksa server lokal...';
+      statusEl.textContent = 'Memeriksa server...';
       try {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 3500);
@@ -418,11 +493,11 @@ function initSettingsPopover() {
         const firstModel = data && Array.isArray(data.data) && data.data[0] ? data.data[0].id : JGPT_MODELS[state.modelKey].apiId;
         state.engineMode = 'local-api';
         state.liveModelId = firstModel;
-        updateEngineModeUi(`Local API (${firstModel.slice(0, 16)})`);
+        updateEngineModeUi('Server Lokal Aktif', firstModel);
       } catch (_) {
         if (state.engineMode !== 'webgpu') {
           state.engineMode = 'ready';
-          updateEngineModeUi('Server belum aktif');
+          updateEngineModeUi('Server belum aktif', 'Cek port atau buka Model Hub');
         }
       }
     });
@@ -430,22 +505,25 @@ function initSettingsPopover() {
 }
 
 /* ==========================================================================
-   Offline Model Hub (Desktop GGUF + llama.cpp & Mobile/Web On-Device WebGPU)
+   Offline Model Hub (Desktop GGUF + Custom Imported GGUF + On-Device WebGPU)
    ========================================================================== */
 function initModelHub() {
   const dialog = document.getElementById('modelHubDialog');
   const openBtn = document.getElementById('openModelHubBtn');
+  const topbarTrigger = document.getElementById('topbarModelTrigger');
   const closeBtn = document.getElementById('closeModelHubBtn');
   const grid = document.getElementById('modelHubGrid');
   const desktopPanel = document.getElementById('desktopEnginePanel');
-  const webgpuPanel = document.getElementById('webgpuEnginePanel');
+  const installedSection = document.getElementById('installedGgufSection');
+  const installedList = document.getElementById('installedGgufList');
   const desktopInfoEl = document.getElementById('desktopEngineInfo');
   const installEngineBtn = document.getElementById('installDesktopEngineBtn');
   const importGgufBtn = document.getElementById('importGgufBtn');
   const openDirBtn = document.getElementById('openModelsDirBtn');
   const allowLanToggle = document.getElementById('allowLanToggle');
   const lanHint = document.getElementById('lanEndpointHint');
-  const loadWebGpuBtn = document.getElementById('loadWebGpuQwenBtn');
+  const webgpuSelect = document.getElementById('webgpuModelSelect');
+  const loadWebGpuBtn = document.getElementById('loadWebGpuBtn');
   const webgpuStatus = document.getElementById('webgpuStatusText');
   const progressBox = document.getElementById('hubProgressBox');
   const progressLabel = document.getElementById('hubProgressLabel');
@@ -453,7 +531,7 @@ function initModelHub() {
   const progressFill = document.getElementById('hubProgressFill');
   const cancelBtn = document.getElementById('cancelHubDownloadBtn');
 
-  if (!dialog || !openBtn || !grid) return;
+  if (!dialog || !grid) return;
 
   function showProgress(label, pct, showCancel) {
     if (!progressBox) return;
@@ -468,18 +546,41 @@ function initModelHub() {
     if (progressBox) progressBox.hidden = true;
   }
 
+  async function startDesktopModel(fileName, displayName) {
+    showProgress(`Memuat ${displayName} ke memori lokal...`, 35, false);
+    const res = await window.jgptDesktop.startEngine({
+      fileName,
+      allowLan: Boolean(allowLanToggle && allowLanToggle.checked)
+    });
+    hideProgress();
+    if (!res.ok) {
+      if (desktopInfoEl) desktopInfoEl.textContent = `Gagal memuat: ${res.error}`;
+      return false;
+    }
+    state.engineUrl = res.endpoint;
+    state.engineMode = 'local-api';
+    state.liveModelId = fileName;
+    updateEngineModeUi('J-GPT Native Live', displayName);
+    const topName = document.getElementById('topbarModelName');
+    if (topName) topName.textContent = displayName;
+    const endpointInput = document.getElementById('engineEndpointInput');
+    if (endpointInput) endpointInput.value = res.endpoint;
+    return true;
+  }
+
   async function refreshHub() {
-    let installedFiles = [];
+    let installedModels = [];
     if (window.jgptDesktop) {
       if (desktopPanel) desktopPanel.hidden = false;
       state.desktopInfo = await window.jgptDesktop.getRuntimeInfo();
-      installedFiles = (state.desktopInfo.installedModels || []).map(m => m.fileName);
+      installedModels = state.desktopInfo.installedModels || [];
+
       if (desktopInfoEl) {
         desktopInfoEl.textContent = state.desktopInfo.engineRunning
           ? `Aktif menjalankan ${state.desktopInfo.activeModelFile} di port 18081`
           : state.desktopInfo.engineInstalled
-            ? `Mesin llama.cpp siap (${installedFiles.length} model .gguf terpasang di perangkat)`
-            : 'Klik "Pasang Mesin Offline" satu kali (~18 MB) untuk menjalankan berkas .gguf tanpa aplikasi pihak ketiga.';
+            ? `Mesin llama.cpp siap (${installedModels.length} berkas .gguf terpasang)`
+            : 'Klik "Pasang Mesin Offline" satu kali (~18 MB) agar J-GPT dapat menjalankan semua model .gguf secara offline.';
       }
       if (installEngineBtn) {
         installEngineBtn.textContent = state.desktopInfo.engineInstalled ? 'Perbarui Mesin' : 'Pasang Mesin Offline';
@@ -487,16 +588,63 @@ function initModelHub() {
       if (lanHint && state.desktopInfo.lanIps && state.desktopInfo.lanIps.length) {
         lanHint.textContent = `http://${state.desktopInfo.lanIps[0]}:18081/v1`;
       }
-    } else if (webgpuPanel) {
-      webgpuPanel.hidden = false;
-      if (!('gpu' in navigator) && webgpuStatus) {
-        webgpuStatus.textContent = 'WebGPU belum aktif di browser ini. Anda tetap bisa menghubungkan J-GPT ke server AI lokal laptop lewat Wi-Fi di menu Pengaturan.';
+
+      // Render ALL installed .gguf files on disk (including user-imported .gguf!)
+      if (installedSection && installedList) {
+        installedSection.hidden = installedModels.length === 0;
+        installedList.innerHTML = '';
+        installedModels.forEach(item => {
+          const isRunning = state.desktopInfo.engineRunning && state.desktopInfo.activeModelFile === item.fileName;
+          const row = document.createElement('div');
+          row.className = 'lg-installed-row';
+          row.innerHTML = `
+            <div class="lg-installed-info">
+              <strong>${escapeHtml(item.fileName)}</strong>
+              <span>${escapeHtml(item.sizeGB)} GB • ${isRunning ? 'Sedang berjalan offline' : 'Tersimpan lokal'}</span>
+            </div>
+            <div class="lg-hub-banner-btns"></div>
+          `;
+          const btnWrap = row.querySelector('.lg-hub-banner-btns');
+
+          const runBtn = document.createElement('button');
+          runBtn.type = 'button';
+          runBtn.className = 'lg-action-btn';
+          runBtn.textContent = isRunning ? 'Hentikan' : 'Jalankan Offline';
+          runBtn.addEventListener('click', async () => {
+            if (isRunning) {
+              await window.jgptDesktop.stopEngine();
+              state.engineMode = 'ready';
+              updateEngineModeUi('Mode Siap Offline', 'Mesin dihentikan');
+              refreshHub();
+              return;
+            }
+            const ok = await startDesktopModel(item.fileName, item.fileName.replace(/\.gguf$/i, ''));
+            await refreshHub();
+            if (ok) dialog.close();
+          });
+          btnWrap.appendChild(runBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'lg-mini-pill';
+          delBtn.textContent = 'Hapus';
+          delBtn.addEventListener('click', async () => {
+            await window.jgptDesktop.deleteModel(item.fileName);
+            refreshHub();
+          });
+          btnWrap.appendChild(delBtn);
+          installedList.appendChild(row);
+        });
       }
+    } else if (!('gpu' in navigator) && webgpuStatus) {
+      webgpuStatus.textContent = 'Browser ini belum mengaktifkan WebGPU. Gunakan Chrome/Edge terbaru, aplikasi Desktop J-GPT, atau hubungkan ke server LAN di Pengaturan.';
     }
 
+    const installedFileNames = installedModels.map(m => m.fileName);
     grid.innerHTML = '';
+
     Object.values(JGPT_MODELS).forEach(model => {
-      const isInstalled = installedFiles.includes(model.fileName);
+      const isInstalled = installedFileNames.includes(model.fileName);
       const isRunning = state.desktopInfo && state.desktopInfo.engineRunning && state.desktopInfo.activeModelFile === model.fileName;
 
       const card = document.createElement('article');
@@ -520,45 +668,20 @@ function initModelHub() {
           const runBtn = document.createElement('button');
           runBtn.type = 'button';
           runBtn.className = 'lg-action-btn';
-          runBtn.textContent = isRunning ? 'Hentikan Model' : 'Jalankan Offline';
+          runBtn.textContent = isRunning ? 'Hentikan' : 'Jalankan Offline';
           runBtn.addEventListener('click', async () => {
             if (isRunning) {
               await window.jgptDesktop.stopEngine();
               state.engineMode = 'ready';
-              updateEngineModeUi('Siap Offline');
+              updateEngineModeUi('Mode Siap Offline', 'Mesin dihentikan');
               refreshHub();
               return;
             }
-            showProgress(`Memuat ${model.name} ke memori lokal...`, 35, false);
-            const res = await window.jgptDesktop.startEngine({
-              fileName: model.fileName,
-              allowLan: Boolean(allowLanToggle && allowLanToggle.checked)
-            });
-            hideProgress();
-            if (!res.ok) {
-              if (desktopInfoEl) desktopInfoEl.textContent = `Gagal memuat: ${res.error}`;
-            } else {
-              state.engineUrl = res.endpoint;
-              state.engineMode = 'local-api';
-              state.liveModelId = model.fileName;
-              updateEngineModeUi('J-GPT Native Live');
-              const endpointInput = document.getElementById('engineEndpointInput');
-              if (endpointInput) endpointInput.value = res.endpoint;
-              dialog.close();
-            }
-            refreshHub();
+            const ok = await startDesktopModel(model.fileName, model.name);
+            await refreshHub();
+            if (ok) dialog.close();
           });
           actionsEl.appendChild(runBtn);
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'lg-mini-pill';
-          delBtn.textContent = 'Hapus';
-          delBtn.addEventListener('click', async () => {
-            await window.jgptDesktop.deleteModel(model.fileName);
-            refreshHub();
-          });
-          actionsEl.appendChild(delBtn);
         } else {
           const dlBtn = document.createElement('button');
           dlBtn.type = 'button';
@@ -573,7 +696,7 @@ function initModelHub() {
             });
             hideProgress();
             if (!res.ok && desktopInfoEl) {
-              desktopInfoEl.textContent = res.error;
+              desktopInfoEl.textContent = `Gagal mengunduh: ${res.error}`;
             }
             refreshHub();
           });
@@ -585,7 +708,7 @@ function initModelHub() {
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.className = 'lg-mini-pill';
-        link.textContent = 'Unduh Berkas .gguf';
+        link.textContent = 'Unduh .gguf';
         actionsEl.appendChild(link);
 
         const useBtn = document.createElement('button');
@@ -608,20 +731,20 @@ function initModelHub() {
     window.jgptDesktop.onProgress((p) => {
       const label = p.kind === 'engine'
         ? `Memasang mesin llama.cpp (${p.downloadedMB} / ${p.totalMB} MB)`
-        : `Mengunduh model (${p.downloadedMB} / ${p.totalMB} MB)`;
+        : `Mengunduh model GGUF (${p.downloadedMB} / ${p.totalMB} MB)`;
       showProgress(label, p.percent, true);
     });
     window.jgptDesktop.onEngineStatus((s) => {
       if (!s.running && state.engineMode === 'local-api') {
         state.engineMode = 'ready';
-        updateEngineModeUi('Siap Offline');
+        updateEngineModeUi('Mode Siap Offline', 'Mesin dihentikan');
       }
     });
   }
 
   if (installEngineBtn && window.jgptDesktop) {
     installEngineBtn.addEventListener('click', async () => {
-      showProgress('Mengunduh paket mesin lokal llama.cpp...', 5, true);
+      showProgress('Mengunduh mesin lokal llama.cpp resmi...', 4, true);
       const res = await window.jgptDesktop.installEngine();
       hideProgress();
       if (!res.ok && desktopInfoEl) {
@@ -649,40 +772,45 @@ function initModelHub() {
   if (loadWebGpuBtn) {
     loadWebGpuBtn.addEventListener('click', async () => {
       if (!('gpu' in navigator)) {
-        if (webgpuStatus) webgpuStatus.textContent = 'Perangkat/browser ini belum mendukung WebGPU. Gunakan aplikasi Desktop J-GPT atau hubungkan ke server LAN.';
+        if (webgpuStatus) webgpuStatus.textContent = 'WebGPU tidak terdeteksi di browser/perangkat ini. Gunakan aplikasi Desktop J-GPT atau Chrome/Edge versi terbaru.';
         return;
       }
+      const selectedModelId = webgpuSelect ? webgpuSelect.value : 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC';
+      const selectedLabel = webgpuSelect ? webgpuSelect.options[webgpuSelect.selectedIndex].text : 'Qwen 2.5 WebGPU';
       try {
         loadWebGpuBtn.disabled = true;
-        showProgress('Menyiapkan engine WebGPU (Qwen 2.5 1.5B)...', 4, false);
+        showProgress(`Menyiapkan ${selectedLabel}...`, 4, false);
         const webllm = await import('https://esm.run/@mlc-ai/web-llm');
-        state.webllmEngine = await webllm.CreateMLCEngine(JGPT_MODELS.qwen25.webllmId, {
+        state.webllmEngine = await webllm.CreateMLCEngine(selectedModelId, {
           initProgressCallback: (report) => {
             const pct = Math.round((report.progress || 0) * 100);
-            showProgress(report.text || 'Memuat bobot Qwen 2.5 ke GPU...', pct, false);
+            showProgress(report.text || `Memuat ${selectedLabel}...`, pct, false);
           }
         });
         hideProgress();
         state.engineMode = 'webgpu';
-        updateEngineModeUi('WebGPU Offline Live');
-        if (webgpuStatus) webgpuStatus.textContent = 'Qwen 2.5 (1.5B) aktif 100% offline di GPU perangkat Anda.';
-        const qwenBtn = document.querySelector('#appModelList [data-model="qwen25"]');
-        if (qwenBtn) qwenBtn.click();
+        state.liveModelId = selectedModelId;
+        updateEngineModeUi('WebGPU Offline Live', selectedLabel);
+        const topName = document.getElementById('topbarModelName');
+        if (topName) topName.textContent = selectedLabel;
+        if (webgpuStatus) webgpuStatus.textContent = `${selectedLabel} aktif 100% offline di GPU perangkat Anda.`;
         dialog.close();
       } catch (err) {
         hideProgress();
-        if (webgpuStatus) webgpuStatus.textContent = `Gagal memuat WebGPU: ${err.message || 'Periksa dukungan GPU browser.'}`;
+        if (webgpuStatus) webgpuStatus.textContent = `Gagal memuat WebGPU: ${err.message || 'Pastikan GPU & koneksi awal tersedia.'}`;
       } finally {
         loadWebGpuBtn.disabled = false;
       }
     });
   }
 
-  openBtn.addEventListener('click', () => {
+  const openModal = () => {
     refreshHub();
     dialog.showModal();
-  });
+  };
 
+  if (openBtn) openBtn.addEventListener('click', openModal);
+  if (topbarTrigger) topbarTrigger.addEventListener('click', openModal);
   if (closeBtn) closeBtn.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => {
     const rect = dialog.getBoundingClientRect();
@@ -691,6 +819,9 @@ function initModelHub() {
   });
 }
 
+/* ==========================================================================
+   Threads, Safe Markdown Rendering, & Multi-Engine Chat
+   ========================================================================== */
 function renderThreads() {
   const listEl = document.getElementById('threadList');
   if (!listEl) return;
@@ -708,6 +839,21 @@ function renderThreads() {
       renderActiveThread();
     });
     listEl.appendChild(btn);
+  });
+}
+
+function attachCodeCopyHandlers(container) {
+  container.querySelectorAll('.lg-copy-code-btn').forEach(btn => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const codeEl = btn.closest('.lg-code-wrap')?.querySelector('code');
+      if (!codeEl) return;
+      navigator.clipboard?.writeText(codeEl.textContent || '').then(() => {
+        btn.textContent = 'Tersalin';
+        setTimeout(() => { btn.textContent = 'Salin'; }, 1600);
+      }).catch(() => {});
+    });
   });
 }
 
@@ -734,7 +880,7 @@ function renderActiveThread() {
       meta.className = 'lg-msg-meta';
       const author = document.createElement('span');
       author.className = 'lg-msg-author';
-      author.textContent = `J-GPT (${msg.model || JGPT_MODELS[state.modelKey].shortName})`;
+      author.textContent = msg.model || JGPT_MODELS[state.modelKey].shortName;
       const speed = document.createElement('span');
       speed.className = 'lg-msg-speed';
       speed.textContent = msg.speed || JGPT_MODELS[state.modelKey].speed;
@@ -747,6 +893,8 @@ function renderActiveThread() {
     bubble.className = 'lg-msg-bubble';
     if (msg.html) {
       bubble.innerHTML = msg.html;
+    } else if (msg.role === 'bot') {
+      bubble.innerHTML = renderSafeMarkdown(msg.text || '');
     } else {
       bubble.textContent = msg.text || '';
     }
@@ -754,6 +902,7 @@ function renderActiveThread() {
     stream.appendChild(wrap);
   });
 
+  attachCodeCopyHandlers(stream);
   stream.scrollTop = stream.scrollHeight;
 }
 
@@ -791,7 +940,7 @@ function initChatComposer() {
         messages: [
           {
             role: 'system',
-            text: `Sesi baru dimulai dengan ${JGPT_MODELS[state.modelKey].name}`
+            text: `Obrolan baru • ${JGPT_MODELS[state.modelKey].name}`
           }
         ]
       };
@@ -811,7 +960,7 @@ function initChatComposer() {
       thread.messages = [
         {
           role: 'system',
-          text: `Obrolan dibersihkan • ${JGPT_MODELS[state.modelKey].name} siap digunakan`
+          text: `Obrolan dibersihkan • ${JGPT_MODELS[state.modelKey].name}`
         }
       ];
       saveThreads();
@@ -835,8 +984,8 @@ async function handleSendMessage(userText) {
   }
 
   const thread = getActiveThread();
-  if (thread.title === 'Obrolan Baru' || thread.messages.length <= 1) {
-    thread.title = userText.length > 34 ? userText.slice(0, 34) + '...' : userText;
+  if (thread.title === 'Obrolan Baru' || thread.title.startsWith('Selamat Datang')) {
+    thread.title = userText.length > 32 ? userText.slice(0, 32) + '...' : userText;
   }
   thread.messages.push({ role: 'user', text: userText });
   saveThreads();
@@ -848,16 +997,16 @@ async function handleSendMessage(userText) {
   const systemPrompt = (document.getElementById('systemPromptInput') || {}).value || 'Jawab dalam Bahasa Indonesia.';
 
   const modeLabel = state.engineMode === 'webgpu'
-    ? 'WebGPU Offline Live'
+    ? 'WebGPU Offline'
     : state.engineMode === 'local-api'
-      ? 'Local Engine Live'
-      : `${modelInfo.speed} • Lokal`;
+      ? 'Mesin Lokal Live'
+      : 'Panduan Offline';
 
   const botWrap = document.createElement('div');
   botWrap.className = 'lg-msg lg-msg-bot';
   botWrap.innerHTML = `
     <div class="lg-msg-meta">
-      <span class="lg-msg-author">J-GPT (${escapeHtml(modelInfo.shortName)})</span>
+      <span class="lg-msg-author">${escapeHtml(modelInfo.shortName)}</span>
       <span class="lg-msg-speed">${escapeHtml(modeLabel)}</span>
     </div>
     <div class="lg-msg-bubble"><span class="lg-cursor"></span></div>
@@ -867,7 +1016,7 @@ async function handleSendMessage(userText) {
 
   const bubble = botWrap.querySelector('.lg-msg-bubble');
 
-  // Mode 1: Real On-Device WebGPU Streaming (WebLLM)
+  // Engine 1: Real On-Device WebGPU Streaming
   if (state.engineMode === 'webgpu' && state.webllmEngine) {
     try {
       let fullText = '';
@@ -882,72 +1031,93 @@ async function handleSendMessage(userText) {
         const delta = chunk.choices && chunk.choices[0] && chunk.choices[0].delta ? chunk.choices[0].delta.content : '';
         if (delta) {
           fullText += delta;
-          bubble.textContent = fullText;
+          bubble.innerHTML = renderSafeMarkdown(fullText);
           stream.scrollTop = stream.scrollHeight;
         }
       }
-      thread.messages.push({ role: 'bot', model: 'Qwen 2.5 WebGPU', speed: 'WebGPU Offline Live', text: fullText });
+      attachCodeCopyHandlers(bubble);
+      thread.messages.push({ role: 'bot', model: 'WebGPU Offline', speed: '100% Lokal GPU', text: fullText });
       saveThreads();
       return;
-    } catch (_) {}
+    } catch (err) {
+      bubble.innerHTML = `<p>Terjadi gangguan pada engine WebGPU: <code>${escapeHtml(err.message || 'error')}</code>. Coba muat ulang model di <strong>Model Hub</strong>.</p>`;
+      return;
+    }
   }
 
-  // Mode 2: Real Local llama.cpp / Ollama / LAN API SSE Streaming
+  // Engine 2: Real Local llama.cpp / Ollama / LAN API (SSE streaming with non-streaming JSON fallback)
   if (state.engineMode === 'local-api') {
     try {
+      const payload = {
+        model: state.liveModelId || modelInfo.apiId,
+        stream: true,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userText }
+        ]
+      };
       const res = await fetch(`${state.engineUrl}/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: state.liveModelId || modelInfo.apiId,
-          stream: true,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userText }
-          ]
-        })
+        body: JSON.stringify(payload)
       });
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const contentType = res.headers.get('content-type') || '';
       let fullText = '';
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed.startsWith('data:')) continue;
-          const payload = trimmed.slice(5).trim();
-          if (payload === '[DONE]') continue;
-          try {
-            const parsed = JSON.parse(payload);
-            const delta = parsed.choices && parsed.choices[0] && parsed.choices[0].delta ? parsed.choices[0].delta.content : '';
-            if (delta) {
-              fullText += delta;
-              bubble.textContent = fullText;
-              stream.scrollTop = stream.scrollHeight;
-            }
-          } catch (_) {}
+      if (contentType.includes('application/json') || !res.body) {
+        const json = await res.json();
+        fullText = json.choices?.[0]?.message?.content || '';
+      } else {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const raw = trimmed.slice(5).trim();
+            if (raw === '[DONE]') continue;
+            try {
+              const parsed = JSON.parse(raw);
+              const delta = parsed.choices?.[0]?.delta?.content || parsed.choices?.[0]?.message?.content || '';
+              if (delta) {
+                fullText += delta;
+                bubble.innerHTML = renderSafeMarkdown(fullText);
+                stream.scrollTop = stream.scrollHeight;
+              }
+            } catch (_) {}
+          }
         }
       }
 
       if (fullText) {
-        thread.messages.push({ role: 'bot', model: modelInfo.shortName, speed: 'Local Engine Live', text: fullText });
+        bubble.innerHTML = renderSafeMarkdown(fullText);
+        attachCodeCopyHandlers(bubble);
+        thread.messages.push({ role: 'bot', model: modelInfo.shortName, speed: 'Mesin Lokal Live', text: fullText });
         saveThreads();
         return;
       }
-    } catch (_) {
+      throw new Error('Server mengembalikan respons kosong.');
+    } catch (err) {
       state.engineMode = 'ready';
-      updateEngineModeUi('Siap Offline');
+      updateEngineModeUi('Koneksi Terputus', 'Buka Model Hub atau Pengaturan');
+      const errHtml = `<p>Tidak dapat terhubung ke server AI lokal (<code>${escapeHtml(state.engineUrl)}</code>): ${escapeHtml(err.message)}.</p>
+        <p>Buka <strong>Model Hub</strong> untuk menyalakan mesin offline <code>llama.cpp</code> atau memuat <strong>WebGPU</strong> langsung di perangkat.</p>`;
+      bubble.innerHTML = errHtml;
+      thread.messages.push({ role: 'bot', model: modelInfo.shortName, speed: 'Perlu Koneksi Lokal', html: errHtml });
+      saveThreads();
+      return;
     }
   }
 
-  // Mode 3: Instant Offline Assistant Guide (Before user loads a multi-GB GGUF/WebGPU model)
+  // Mode 3: Instant Helpful Bahasa Indonesia Response before multi-GB model is loaded
   const replyHtml = buildIndonesianReply(userText, modelInfo);
   const tokens = tokenizeSafeHtml(replyHtml);
   let idx = 0;
@@ -958,10 +1128,11 @@ async function handleSendMessage(userText) {
       clearInterval(state.streamTimer);
       state.streamTimer = null;
       bubble.innerHTML = replyHtml;
+      attachCodeCopyHandlers(bubble);
       thread.messages.push({
         role: 'bot',
         model: modelInfo.shortName,
-        speed: `${modelInfo.speed} • Lokal`,
+        speed: 'Panduan Offline',
         html: replyHtml
       });
       saveThreads();
@@ -969,23 +1140,24 @@ async function handleSendMessage(userText) {
       bubble.innerHTML = tokens.slice(0, idx).join('') + '<span class="lg-cursor"></span>';
     }
     stream.scrollTop = stream.scrollHeight;
-  }, 24);
+  }, 22);
 }
 
 function buildIndonesianReply(prompt, modelInfo) {
   const q = prompt.toLowerCase();
 
-  if (q.includes('liquid') || q.includes('glass') || q.includes('kaca')) {
-    return `<p>Antarmuka <strong>Liquid Glass J-GPT v3.1</strong> berjalan langsung di aplikasi desktop (Windows, macOS, Linux), Android APK, dan iOS PWA:</p>
-      <ul>
-        <li><strong>Desain Mandiri 100% J-GPT:</strong> Seluruh panel terpisah mengambang di atas latar optik aurora dengan specular bevel kaca, sama sekali tidak lagi meniru tampilan aplikasi lama.</li>
-        <li><strong>3 Tema Kaca Hidup:</strong> Coba ganti <strong>Ocean</strong>, <strong>Sunset</strong>, atau <strong>Frost</strong> di kanan atas, serta slider blur 12px sampai 44px di <strong>Pengaturan</strong>.</li>
-      </ul>`;
+  if (q.includes('offline') || q.includes('aktif') || q.includes('gguf') || q.includes('pasang')) {
+    return `<p>Langkah mengaktifkan <strong>model AI offline asli</strong> di <strong>J-GPT v3.2</strong>:</p>
+      <ol>
+        <li>Klik tombol <strong>Model Hub</strong> di panel kiri (atau kapsul model di atas).</li>
+        <li><strong>Di Desktop (Mac / Windows / Linux):</strong> Klik <strong>Pasang Mesin Offline</strong> (1x saja), lalu unduh <strong>Qwen 2.5 (1.5B)</strong> atau impor berkas <code>.gguf</code> yang sudah Anda miliki, kemudian klik <strong>Jalankan Offline</strong>.</li>
+        <li><strong>Di Browser / Android:</strong> Pilih model di panel <strong>WebGPU Offline</strong> lalu klik <strong>Muat Offline</strong> untuk langsung berjalan di GPU perangkat tanpa server tambahan.</li>
+      </ol>`;
   }
 
   if (q.includes('python') || q.includes('csv') || q.includes('kode') || q.includes('coding')) {
-    return `<p>Berikut kode Python bersih dari <strong>${escapeHtml(modelInfo.name)}</strong> untuk membaca CSV dan menghitung rata-rata penjualan:</p>
-      <pre class="lg-code-block"><code>import csv
+    return `<p>Berikut contoh kode Python bersih dari <strong>${escapeHtml(modelInfo.name)}</strong>:</p>
+      <div class="lg-code-wrap"><div class="lg-code-bar"><span>python</span><button type="button" class="lg-copy-code-btn">Salin</button></div><pre class="lg-code-block"><code>import csv
 
 def rata_rata_penjualan(jalur_file):
     total, jumlah = 0.0, 0
@@ -993,28 +1165,50 @@ def rata_rata_penjualan(jalur_file):
         for baris in csv.DictReader(berkas):
             total += float(baris["penjualan"])
             jumlah += 1
-    return total / jumlah if jumlah else 0.0</code></pre>
-      <p>Buka <strong>Model Hub</strong> untuk mengunduh berkas <code>.gguf</code> atau menyalakan <strong>WebGPU</strong> agar pemrosesan AI berjalan penuh pada bobot model asli di perangkat Anda.</p>`;
+    return total / jumlah if jumlah else 0.0</code></pre></div>
+      <p>Aktifkan model penuh lewat <strong>Model Hub</strong> agar J-GPT menjawab semua pertanyaan coding secara mandiri tanpa internet.</p>`;
   }
 
-  if (q.includes('sahabat') || q.includes('gemma') || q.includes('banding')) {
-    return `<p>Perbandingan dua model Bahasa Indonesia favorit di <strong>J-GPT v3.1</strong>:</p>
+  if (q.includes('sahabat') || q.includes('gemma') || q.includes('qwen') || q.includes('pilih')) {
+    return `<p>Rekomendasi 3 model Bahasa Indonesia terpopuler di <strong>J-GPT v3.2</strong>:</p>
       <ul>
-        <li><strong>Sahabat-AI v1 (8B):</strong> Dilatih khusus kosakata Nusantara, ideal untuk artikel formal, surat resmi, dan pemahaman konteks Indonesia.</li>
-        <li><strong>Gemma 3 (4B):</strong> Lebih hemat RAM (8 GB) dengan jendela konteks 128K token untuk merangkum dokumen panjang.</li>
+        <li><strong>Qwen 2.5 (1.5B):</strong> Paling ringan (1.0 GB), jalan lancar di RAM 4-8 GB maupun WebGPU.</li>
+        <li><strong>Gemma 3 (4B):</strong> Seimbang untuk RAM 8 GB, kuat merangkum dokumen panjang (128K token).</li>
+        <li><strong>Sahabat-AI v1 (8B):</strong> Paling natural untuk tata bahasa Indonesia formal dan konteks Nusantara (RAM 16 GB).</li>
       </ul>`;
   }
 
-  if (q.includes('gguf') || q.includes('offline') || q.includes('koneksi') || q.includes('unduh')) {
-    return `<p>Langkah menjalankan model AI asli 100% offline di aplikasi <strong>J-GPT Liquid Glass</strong>:</p>
-      <ul>
-        <li><strong>Windows / macOS / Linux:</strong> Klik <strong>Model Hub</strong> di panel kiri -> klik <strong>Pasang Mesin Offline</strong> (1x saja) -> unduh model <code>.gguf</code> pilihan Anda (atau impor file <code>.gguf</code> yang sudah ada) -> klik <strong>Jalankan Offline</strong>.</li>
-        <li><strong>Android & iOS:</strong> Klik <strong>Model Hub</strong> -> jalankan <strong>Qwen 2.5 WebGPU</strong> langsung di perangkat, atau hubungkan ke IP Wi-Fi lokal laptop Anda di menu <strong>Pengaturan</strong>.</li>
-      </ul>`;
-  }
+  return `<p><strong>${escapeHtml(modelInfo.name)}</strong> sedang berada di mode pratinjau cepat (<em>"${escapeHtml(prompt)}"</em>).</p>
+    <p>Untuk menjalankan bobot AI asli 100% offline, klik <strong>Model Hub</strong> lalu unduh/impor berkas <code>.gguf</code> (Desktop) atau klik <strong>Muat Offline</strong> pada panel <strong>WebGPU</strong>.</p>`;
+}
 
-  return `<p><strong>${escapeHtml(modelInfo.name)}</strong> siap melayani di <strong>J-GPT v3.1 Liquid Glass</strong> (<em>"${escapeHtml(prompt)}"</em>).</p>
-    <p>Untuk mengaktifkan inferensi bobot model AI lokal penuh tanpa internet, klik <strong>Model Hub</strong> di panel kiri dan unduh model Bahasa Indonesia pilihan Anda (<code>.gguf</code> di Desktop atau <strong>WebGPU</strong> di HP/Browser).</p>`;
+function renderSafeMarkdown(text) {
+  const escaped = escapeHtml(text);
+  const blocks = [];
+  const withPlaceholders = escaped.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const label = lang || 'kode';
+    const token = `__CODE_BLOCK_${blocks.length}__`;
+    blocks.push(`<div class="lg-code-wrap"><div class="lg-code-bar"><span>${label}</span><button type="button" class="lg-copy-code-btn">Salin</button></div><pre class="lg-code-block"><code>${code.trimEnd()}</code></pre></div>`);
+    return token;
+  });
+
+  let html = withPlaceholders
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+  const paragraphs = html.split(/\n{2,}/).map(chunk => {
+    const trimmed = chunk.trim();
+    if (!trimmed) return '';
+    if (/^__CODE_BLOCK_\d+__$/.test(trimmed)) return trimmed;
+    const lines = trimmed.split('\n');
+    if (lines.every(l => /^[-*]\s+/.test(l.trim()))) {
+      return '<ul>' + lines.map(l => `<li>${l.trim().replace(/^[-*]\s+/, '')}</li>`).join('') + '</ul>';
+    }
+    return `<p>${lines.join('<br>')}</p>`;
+  }).join('');
+
+  return paragraphs.replace(/__CODE_BLOCK_(\d+)__/g, (_, i) => blocks[Number(i)] || '');
 }
 
 function tokenizeSafeHtml(html) {

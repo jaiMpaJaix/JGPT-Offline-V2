@@ -1,12 +1,12 @@
 {
-  "name": "J-GPT v3.1 Liquid Glass",
+  "name": "J-GPT v3.2 Liquid Glass",
   "short_name": "J-GPT",
-  "description": "Aplikasi AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass untuk Semua Perangkat",
+  "description": "Aplikasi AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass Ultra-Clean ala iOS 27",
   "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#06132b",
-  "theme_color": "#06132b",
+  "background_color": "#eaf1fb",
+  "theme_color": "#eaf1fb",
   "icons": [
     {
       "src": "assets/icon-192.png",

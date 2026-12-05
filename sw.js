@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jgpt-liquid-v3-1-0';
+const CACHE_NAME = 'jgpt-liquid-v3-2-0';
 const CORE_ASSETS = [
   './app.html',
   './liquid-app.css',

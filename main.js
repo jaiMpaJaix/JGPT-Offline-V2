@@ -6,6 +6,8 @@ const https = require('https');
 const http = require('http');
 const { spawn, execFile } = require('child_process');
 
+const FALLBACK_LLAMA_TAG = 'b13002';
+
 let mainWindow = null;
 let engineProcess = null;
 let engineRunning = false;
@@ -74,7 +76,8 @@ function listInstalledModels() {
           sizeBytes: stat.size,
           sizeGB: (stat.size / (1024 * 1024 * 1024)).toFixed(2)
         };
-      });
+      })
+      .sort((a, b) => a.fileName.localeCompare(b.fileName));
   } catch (_) {
     return [];
   }
@@ -92,17 +95,43 @@ function sendEngineStatus(payload) {
   }
 }
 
+function fetchTextWithRedirects(url, redirectCount = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirectCount > 6) {
+      reject(new Error('Terlalu banyak pengalihan URL.'));
+      return;
+    }
+    https.get(url, { headers: { 'User-Agent': 'J-GPT/3.2.0' } }, (res) => {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, url).toString();
+        fetchTextWithRedirects(nextUrl, redirectCount + 1).then(resolve, reject);
+        return;
+      }
+      let body = '';
+      res.on('data', chunk => { body += chunk; });
+      res.on('end', () => {
+        if (res.statusCode !== 200) {
+          reject(new Error(`HTTP ${res.statusCode}`));
+          return;
+        }
+        resolve(body);
+      });
+    }).on('error', reject);
+  });
+}
+
 function downloadFileWithRedirects(url, destPath, meta) {
   return new Promise((resolve, reject) => {
     activeDownloadAbort = false;
 
     function requestUrl(currentUrl, redirectCount) {
-      if (redirectCount > 8) {
-        reject(new Error('Terlalu banyak pengalihan URL.'));
+      if (redirectCount > 10) {
+        reject(new Error('Terlalu banyak pengalihan URL saat mengunduh.'));
         return;
       }
       const client = currentUrl.startsWith('https') ? https : http;
-      const req = client.get(currentUrl, { headers: { 'User-Agent': 'J-GPT/3.1.0' } }, (res) => {
+      const req = client.get(currentUrl, { headers: { 'User-Agent': 'J-GPT/3.2.0' } }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           res.resume();
           const nextUrl = new URL(res.headers.location, currentUrl).toString();
@@ -111,7 +140,7 @@ function downloadFileWithRedirects(url, destPath, meta) {
         }
         if (res.statusCode !== 200) {
           res.resume();
-          reject(new Error(`Gagal mengunduh (HTTP ${res.statusCode}).`));
+          reject(new Error(`Server mengembalikan HTTP ${res.statusCode}.`));
           return;
         }
 
@@ -131,7 +160,7 @@ function downloadFileWithRedirects(url, destPath, meta) {
           }
           downloaded += chunk.length;
           const now = Date.now();
-          if (now - lastEmit > 200) {
+          if (now - lastEmit > 180) {
             lastEmit = now;
             sendProgress({
               kind: meta.kind,
@@ -185,22 +214,6 @@ function downloadFileWithRedirects(url, destPath, meta) {
   });
 }
 
-function fetchJson(url) {
-  return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'J-GPT/3.1.0', Accept: 'application/vnd.github+json' } }, (res) => {
-      let body = '';
-      res.on('data', chunk => { body += chunk; });
-      res.on('end', () => {
-        if (res.statusCode !== 200) {
-          reject(new Error(`HTTP ${res.statusCode}`));
-          return;
-        }
-        try { resolve(JSON.parse(body)); } catch (err) { reject(err); }
-      });
-    }).on('error', reject);
-  });
-}
-
 function extractArchive(archivePath, targetDir) {
   return new Promise((resolve, reject) => {
     if (archivePath.endsWith('.zip')) {
@@ -223,6 +236,61 @@ function extractArchive(archivePath, targetDir) {
   });
 }
 
+function clearMacQuarantine(dir) {
+  return new Promise((resolve) => {
+    if (process.platform !== 'darwin') {
+      resolve();
+      return;
+    }
+    execFile('xattr', ['-dr', 'com.apple.quarantine', dir], () => resolve());
+  });
+}
+
+async function resolveLlamaAsset() {
+  let tag = FALLBACK_LLAMA_TAG;
+  try {
+    const releasesHtml = await fetchTextWithRedirects('https://github.com/ggml-org/llama.cpp/releases');
+    const match = releasesHtml.match(/\/ggml-org\/llama\.cpp\/releases\/tag\/(b\d+)/);
+    if (match && match[1]) tag = match[1];
+  } catch (_) {}
+
+  let fileName = '';
+  if (process.platform === 'darwin' && process.arch === 'arm64') {
+    fileName = `llama-${tag}-bin-macos-arm64.tar.gz`;
+  } else if (process.platform === 'darwin') {
+    fileName = `llama-${tag}-bin-macos-x64.tar.gz`;
+  } else if (process.platform === 'win32' && process.arch === 'arm64') {
+    fileName = `llama-${tag}-bin-win-cpu-arm64.zip`;
+  } else if (process.platform === 'win32') {
+    fileName = `llama-${tag}-bin-win-cpu-x64.zip`;
+  } else {
+    fileName = `llama-${tag}-bin-ubuntu-x64.tar.gz`;
+  }
+
+  // Verify against expanded_assets HTML if reachable, otherwise use deterministic filename
+  try {
+    const assetsHtml = await fetchTextWithRedirects(`https://github.com/ggml-org/llama.cpp/releases/expanded_assets/${tag}`);
+    const allAssets = Array.from(new Set(assetsHtml.match(/llama-[A-Za-z0-9._-]+?\.(?:zip|tar\.gz)/g) || []));
+    if (!allAssets.includes(fileName)) {
+      let matcher = null;
+      if (process.platform === 'darwin' && process.arch === 'arm64') matcher = n => /bin-macos-arm64\.(tar\.gz|zip)$/i.test(n);
+      else if (process.platform === 'darwin') matcher = n => /bin-macos-x64\.(tar\.gz|zip)$/i.test(n);
+      else if (process.platform === 'win32' && process.arch === 'arm64') matcher = n => /bin-win-(cpu|vulkan)-arm64\.zip$/i.test(n);
+      else if (process.platform === 'win32') matcher = n => /bin-win-(cpu|avx2|vulkan)-x64\.zip$/i.test(n);
+      else matcher = n => /bin-ubuntu-x64\.(tar\.gz|zip)$/i.test(n);
+
+      const found = allAssets.find(matcher);
+      if (found) fileName = found;
+    }
+  } catch (_) {}
+
+  return {
+    tag,
+    fileName,
+    url: `https://github.com/ggml-org/llama.cpp/releases/download/${tag}/${fileName}`
+  };
+}
+
 function stopLlamaEngine() {
   if (engineProcess) {
     try { engineProcess.kill('SIGTERM'); } catch (_) {}
@@ -233,32 +301,95 @@ function stopLlamaEngine() {
   sendEngineStatus({ running: false, activeModelFile: '', endpoint: '' });
 }
 
-function waitForHealth(port, timeoutMs) {
-  const start = Date.now();
+function launchLlamaAttempt(binPath, modelPath, host, gpuLayers) {
   return new Promise((resolve, reject) => {
-    function poll() {
-      if (!engineProcess) {
-        reject(new Error('Proses mesin lokal berhenti sebelum siap.'));
+    const args = [
+      '-m', modelPath,
+      '--host', host,
+      '--port', String(activeEnginePort),
+      '-c', '4096',
+      '-ngl', String(gpuLayers)
+    ];
+
+    let stderrBuf = '';
+    let settled = false;
+
+    const child = spawn(binPath, args, {
+      cwd: path.dirname(binPath),
+      stdio: ['ignore', 'ignore', 'pipe']
+    });
+
+    engineProcess = child;
+
+    if (child.stderr) {
+      child.stderr.on('data', (chunk) => {
+        stderrBuf = (stderrBuf + chunk.toString()).slice(-1200);
+      });
+    }
+
+    child.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        reject(new Error(`Gagal menjalankan llama-server: ${err.message}`));
+      }
+    });
+
+    child.on('exit', (code) => {
+      if (engineProcess === child) {
+        engineProcess = null;
+        engineRunning = false;
+        activeModelFile = '';
+        sendEngineStatus({ running: false, activeModelFile: '', endpoint: '' });
+      }
+      if (!settled) {
+        settled = true;
+        const snippet = stderrBuf.trim().split('\n').slice(-2).join(' ').slice(0, 220);
+        reject(new Error(`Mesin lokal berhenti (kode ${code}). ${snippet || 'Periksa kecukupan RAM atau file GGUF.'}`));
+      }
+    });
+
+    const start = Date.now();
+    const timeoutMs = 120000;
+
+    function pollHealth() {
+      if (settled) return;
+      if (engineProcess !== child) {
+        settled = true;
+        reject(new Error('Proses mesin lokal dihentikan.'));
         return;
       }
-      http.get(`http://127.0.0.1:${port}/health`, (res) => {
+
+      http.get(`http://127.0.0.1:${activeEnginePort}/health`, (res) => {
         res.resume();
         if (res.statusCode === 200) {
-          resolve(true);
-        } else if (Date.now() - start > timeoutMs) {
-          reject(new Error('Timeout menunggu mesin AI lokal siap.'));
+          if (!settled) {
+            settled = true;
+            resolve(child);
+          }
+          return;
+        }
+        // HTTP 503 means llama-server is actively loading the model into RAM/VRAM
+        if (Date.now() - start > timeoutMs) {
+          if (!settled) {
+            settled = true;
+            reject(new Error('Waktu muat model melebihi 2 menit. Coba model yang lebih ringan (mis. Qwen 2.5 1.5B atau Gemma 3 4B).'));
+          }
         } else {
-          setTimeout(poll, 450);
+          setTimeout(pollHealth, 550);
         }
       }).on('error', () => {
         if (Date.now() - start > timeoutMs) {
-          reject(new Error('Timeout menunggu mesin AI lokal siap.'));
+          if (!settled) {
+            settled = true;
+            reject(new Error('Timeout menunggu mesin AI lokal siap.'));
+          }
         } else {
-          setTimeout(poll, 450);
+          setTimeout(pollHealth, 550);
         }
       });
     }
-    poll();
+
+    pollHealth();
   });
 }
 
@@ -271,9 +402,9 @@ function createWindow() {
     height: 860,
     minWidth: 820,
     minHeight: 620,
-    title: 'J-GPT v3.1.0 | Liquid Glass AI Offline',
+    title: 'J-GPT v3.2 | Liquid Glass AI Offline',
     icon: path.join(__dirname, 'build', isWin ? 'icon.ico' : 'icon.png'),
-    backgroundColor: isMac ? '#00000000' : '#06132b',
+    backgroundColor: isMac ? '#00000000' : '#eef4fc',
     vibrancy: isMac ? 'under-window' : undefined,
     visualEffectState: isMac ? 'active' : undefined,
     backgroundMaterial: isWin ? 'acrylic' : undefined,
@@ -371,29 +502,20 @@ function registerIpcHandlers() {
 
   ipcMain.handle('jgpt:install-engine', async () => {
     try {
-      const release = await fetchJson('https://api.github.com/repos/ggml-org/llama.cpp/releases/latest');
-      const assets = Array.isArray(release.assets) ? release.assets : [];
-      let matcher = null;
-      if (process.platform === 'darwin' && process.arch === 'arm64') {
-        matcher = (n) => /bin-macos-arm64\.(zip|tar\.gz)$/i.test(n);
-      } else if (process.platform === 'darwin') {
-        matcher = (n) => /bin-macos-x64\.(zip|tar\.gz)$/i.test(n);
-      } else if (process.platform === 'win32') {
-        matcher = (n) => /bin-win-(vulkan|avx2|cpu)-x64\.zip$/i.test(n);
-      } else {
-        matcher = (n) => /bin-ubuntu-x64\.(zip|tar\.gz)$/i.test(n);
-      }
-
-      const asset = assets.find(a => matcher(a.name));
-      if (!asset) {
-        return { ok: false, error: 'Paket binary llama.cpp tidak ditemukan untuk arsitektur ini.' };
-      }
-
+      const asset = await resolveLlamaAsset();
       const engineDir = getEngineDir();
-      const archivePath = path.join(engineDir, asset.name);
-      await downloadFileWithRedirects(asset.browser_download_url, archivePath, { kind: 'engine', id: 'llama-cpp' });
+      // Clean previous partial engine files before fresh install
+      try {
+        for (const item of fs.readdirSync(engineDir)) {
+          fs.rmSync(path.join(engineDir, item), { recursive: true, force: true });
+        }
+      } catch (_) {}
+
+      const archivePath = path.join(engineDir, asset.fileName);
+      await downloadFileWithRedirects(asset.url, archivePath, { kind: 'engine', id: 'llama-cpp' });
       await extractArchive(archivePath, engineDir);
       try { fs.unlinkSync(archivePath); } catch (_) {}
+      await clearMacQuarantine(engineDir);
 
       const binPath = findLlamaServerBinary(engineDir);
       if (!binPath) {
@@ -402,7 +524,7 @@ function registerIpcHandlers() {
       if (process.platform !== 'win32') {
         fs.chmodSync(binPath, 0o755);
       }
-      return { ok: true, binPath };
+      return { ok: true, binPath, tag: asset.tag };
     } catch (err) {
       return { ok: false, error: err.message };
     }
@@ -412,7 +534,7 @@ function registerIpcHandlers() {
     const safeName = path.basename(fileName);
     const modelPath = path.join(getModelsDir(), safeName);
     if (!fs.existsSync(modelPath)) {
-      return { ok: false, error: 'Berkas model .gguf tidak ditemukan.' };
+      return { ok: false, error: 'Berkas model .gguf tidak ditemukan di perangkat.' };
     }
 
     const binPath = findLlamaServerBinary(getEngineDir());
@@ -423,28 +545,20 @@ function registerIpcHandlers() {
     stopLlamaEngine();
 
     const host = allowLan ? '0.0.0.0' : '127.0.0.1';
-    const args = [
-      '-m', modelPath,
-      '--host', host,
-      '--port', String(activeEnginePort),
-      '-c', '4096',
-      '-ngl', '99'
-    ];
+    const preferGpu = process.platform === 'darwin' && process.arch === 'arm64';
 
     try {
-      engineProcess = spawn(binPath, args, {
-        cwd: path.dirname(binPath),
-        stdio: 'ignore'
-      });
+      try {
+        await launchLlamaAttempt(binPath, modelPath, host, preferGpu ? 99 : 0);
+      } catch (firstErr) {
+        if (preferGpu) {
+          stopLlamaEngine();
+          await launchLlamaAttempt(binPath, modelPath, host, 0);
+        } else {
+          throw firstErr;
+        }
+      }
 
-      engineProcess.on('exit', () => {
-        engineProcess = null;
-        engineRunning = false;
-        activeModelFile = '';
-        sendEngineStatus({ running: false, activeModelFile: '', endpoint: '' });
-      });
-
-      await waitForHealth(activeEnginePort, 25000);
       engineRunning = true;
       activeModelFile = safeName;
       const endpoint = `http://127.0.0.1:${activeEnginePort}/v1`;

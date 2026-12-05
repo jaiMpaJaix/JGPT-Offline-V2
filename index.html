@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="J-GPT v3.0: Asisten AI 100% offline dengan tampilan Liquid Glass dan katalog model fasih Bahasa Indonesia untuk Windows, macOS, Linux, Android, dan iOS.">
+  <meta name="description" content="J-GPT v3.2: Asisten AI 100% offline dengan antarmuka Liquid Glass ultra-clean ala iOS 27 dan 6 model fasih Bahasa Indonesia untuk Windows, macOS, Linux, Android, dan iOS.">
   <meta name="author" content="jaiMpaJaix">
-  <title>J-GPT v3.0 | Asisten AI 100% Offline Berbahasa Indonesia</title>
+  <title>J-GPT v3.2 | Asisten AI 100% Offline Liquid Glass</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="assets/j-gpt-logo-dark.svg">
   <link rel="stylesheet" href="styles.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +21,7 @@
       <a href="#" class="brand-logo" aria-label="J-GPT Halaman Utama">
         <img src="assets/j-gpt-logo-dark.svg" alt="" width="36" height="36" class="brand-logo-img" aria-hidden="true">
         <span class="logo-text">J<span class="logo-accent">-GPT</span></span>
-        <span class="version-pill">v3.0</span>
+        <span class="version-pill">v3.2</span>
       </a>
 
       <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Buka menu navigasi">
@@ -32,16 +33,16 @@
       <nav class="primary-nav" id="primaryNav" aria-label="Navigasi Utama">
         <ul class="nav-list">
           <li><a href="#aplikasi" class="nav-link">Aplikasi</a></li>
-          <li><a href="#fitur" class="nav-link">Keunggulan</a></li>
           <li><a href="#model" class="nav-link">Model AI</a></li>
-          <li><a href="#spesifikasi" class="nav-link">Kalkulator RAM</a></li>
+          <li><a href="#spesifikasi" class="nav-link">RAM</a></li>
           <li><a href="#unduh" class="nav-link">Unduh</a></li>
+          <li><a href="#laporan" class="nav-link">Lapor Bug</a></li>
           <li><a href="#faq" class="nav-link">FAQ</a></li>
         </ul>
         <div class="nav-cta-group">
           <button type="button" class="btn btn-update-pill" id="navUpdateBtn" aria-haspopup="dialog">
             <span class="update-pulse-dot" aria-hidden="true"></span>
-            <span>Rilis 3.0.0</span>
+            <span>Rilis 3.2.0</span>
           </button>
           <a href="https://github.com/jaiMpaJaix/JGPT-Offline-V2" target="_blank" rel="noopener noreferrer" class="btn btn-outline" aria-label="Buka repositori GitHub J-GPT">
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
@@ -57,17 +58,17 @@
     </div>
   </header>
 
-  <!-- Update v3.0.0 Announcement Banner -->
-  <aside class="update-banner" aria-label="Informasi Pembaruan J-GPT v3.0.0">
+  <!-- Update v3.2.0 Announcement Banner -->
+  <aside class="update-banner" aria-label="Informasi Pembaruan J-GPT v3.2.0">
     <div class="container update-banner-content">
       <div class="update-banner-left">
-        <span class="update-tag">Update v3.0.0</span>
+        <span class="update-tag">Update v3.2.0</span>
         <span class="update-msg">
-          Resmi bertransformasi menjadi <strong>J-GPT</strong> dengan antarmuka <strong>Liquid Glass</strong>, model baru fasih Bahasa Indonesia, dan perbaikan bug menyeluruh.
+          Tampilan <strong>Liquid Glass ultra-clean ala iOS 27</strong>, animasi pembuka aplikasi, perbaikan penuh mesin & unduhan model AI lokal, serta kotak laporan bug & usul fitur.
         </span>
       </div>
       <button type="button" class="btn btn-update-action" id="openUpdateModalBtn" aria-haspopup="dialog">
-        <span>Catatan Rilis 3.0.0</span>
+        <span>Catatan Rilis 3.2.0</span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -82,7 +83,7 @@
             <span class="status-dot" aria-hidden="true"></span>
             100% Offline • Lokal di Perangkat
           </span>
-          <span class="pill-badge hero-ver-badge">J-GPT Versi 3.0.0</span>
+          <span class="pill-badge hero-ver-badge">J-GPT Versi 3.2.0</span>
         </div>
 
         <h1 id="hero-title" class="hero-title">
@@ -163,29 +164,15 @@
           </p>
         </div>
 
-        <!-- True Optical Liquid Glass Canvas Backdrop (Detached Floating Glass Islands) -->
-        <div class="liquid-glass-stage" id="liquidGlassStage" data-stage-theme="ocean">
-          <svg class="stage-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-            <defs>
-              <filter id="stage-liquid-lens" x="-15%" y="-15%" width="130%" height="130%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.014 0.02" numOctaves="2" seed="5" result="noise"/>
-                <feGaussianBlur in="noise" stdDeviation="2.2" result="smoothNoise"/>
-                <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
-              </filter>
-            </defs>
-          </svg>
-
+        <!-- Ultra-Clean iOS 27 Liquid Glass Showcase Stage -->
+        <div class="liquid-glass-stage" id="liquidGlassStage" data-stage-theme="daylight">
           <div class="liquid-ambient-layer" aria-hidden="true">
             <span class="stage-orb stage-orb-1"></span>
             <span class="stage-orb stage-orb-2"></span>
             <span class="stage-orb stage-orb-3"></span>
-            <span class="stage-ribbon stage-ribbon-1"></span>
-            <span class="stage-ribbon stage-ribbon-2"></span>
-            <span class="stage-prism stage-prism-1"></span>
-            <span class="stage-prism stage-prism-2"></span>
           </div>
 
-          <div class="liquid-app-window" aria-label="Simulasi Antarmuka Liquid Glass Aplikasi J-GPT v3.0">
+          <div class="liquid-app-window" aria-label="Pratinjau Antarmuka Liquid Glass iOS 27 Aplikasi J-GPT v3.2">
             <!-- Floating Detached Glass Titlebar -->
             <div class="liquid-titlebar">
               <div class="liquid-titlebar-left">
@@ -197,15 +184,15 @@
 
                 <div class="liquid-title-pill">
                   <img src="assets/j-gpt-logo-dark.svg" alt="" width="18" height="18" aria-hidden="true">
-                  <span>J-GPT v3.0.0: Liquid Glass</span>
+                  <span>J-GPT v3.2: Liquid Glass</span>
                 </div>
               </div>
 
               <div class="liquid-titlebar-actions">
                 <div class="stage-theme-switcher" role="group" aria-label="Ganti tema optik Liquid Glass">
-                  <button type="button" class="stage-theme-btn active" data-stage-pick="ocean" aria-pressed="true">Ocean</button>
-                  <button type="button" class="stage-theme-btn" data-stage-pick="sunset" aria-pressed="false">Sunset</button>
-                  <button type="button" class="stage-theme-btn" data-stage-pick="frost" aria-pressed="false">Frost</button>
+                  <button type="button" class="stage-theme-btn active" data-stage-pick="daylight" aria-pressed="true">Daylight</button>
+                  <button type="button" class="stage-theme-btn" data-stage-pick="midnight" aria-pressed="false">Midnight</button>
+                  <button type="button" class="stage-theme-btn" data-stage-pick="aurora" aria-pressed="false">Aurora</button>
                 </div>
 
                 <button type="button" class="liquid-icon-btn" id="resetChatBtn" aria-label="Bersihkan riwayat chat simulasi" title="Bersihkan chat">
@@ -838,6 +825,122 @@
         </div>
       </div>
     </section>
+
+    <!-- Dedicated Community Bug Report & Feature Request Box (#laporan) -->
+    <section class="section section-feedback" id="laporan" aria-labelledby="feedback-title">
+      <div class="container">
+        <div class="section-header">
+          <span class="pill-badge">Kotak Pesan Komunitas</span>
+          <h2 id="feedback-title" class="section-title">Laporkan Bug atau Kirim Keinginan Anda</h2>
+          <p class="section-subtitle">
+            Menemukan bug saat mengunduh model, masalah di perangkat tertentu, atau ingin mengusulkan fitur dan model AI baru? Tulis langsung di bawah ini.
+          </p>
+        </div>
+
+        <div class="feedback-layout">
+          <form class="feedback-card" id="feedbackForm" novalidate>
+            <!-- Type Toggle -->
+            <div class="feedback-type-row" role="group" aria-label="Pilih jenis pesan">
+              <button type="button" class="fb-type-btn active" data-fb-type="bug" aria-pressed="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>Laporkan Bug</span>
+              </button>
+              <button type="button" class="fb-type-btn" data-fb-type="feature" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Usul Fitur / Keinginan</span>
+              </button>
+            </div>
+
+            <div class="fb-grid-two">
+              <div class="fb-field">
+                <label for="fbName" class="fb-label">Nama atau Username <span class="fb-optional">(opsional)</span></label>
+                <span id="fbNameHint" class="fb-hint">Contoh: Budi atau @username</span>
+                <input type="text" id="fbName" name="name" class="fb-input" maxlength="60" autocomplete="name" aria-describedby="fbNameHint" placeholder="Anonim">
+              </div>
+
+              <div class="fb-field">
+                <label for="fbDevice" class="fb-label">Perangkat yang Dipakai</label>
+                <span id="fbDeviceHint" class="fb-hint">Terdeteksi otomatis dari perangkat Anda</span>
+                <select id="fbDevice" name="device" class="fb-input" aria-describedby="fbDeviceHint">
+                  <option value="macOS">macOS (MacBook / iMac)</option>
+                  <option value="Windows">Windows 10 / 11</option>
+                  <option value="Linux">Linux (AppImage / .deb)</option>
+                  <option value="Android">Android (.apk)</option>
+                  <option value="iOS & iPadOS">iOS & iPadOS (PWA)</option>
+                  <option value="Website">Website / Browser</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <label for="fbCategory" class="fb-label">Kategori Pesan</label>
+              <select id="fbCategory" name="category" class="fb-input">
+                <option value="Bug Model AI / Unduhan GGUF">Bug Model AI / Unduhan GGUF</option>
+                <option value="Bug Tampilan Liquid Glass">Bug Tampilan Liquid Glass</option>
+                <option value="Bug Instalasi / Aplikasi Crash">Bug Instalasi / Aplikasi Crash</option>
+                <option value="Usul Fitur Aplikasi Baru">Usul Fitur Aplikasi Baru</option>
+                <option value="Usul Tambah Model Bahasa Indonesia">Usul Tambah Model Bahasa Indonesia</option>
+              </select>
+            </div>
+
+            <div class="fb-field">
+              <label for="fbTitle" class="fb-label">Judul Singkat <span class="fb-req" aria-hidden="true">*</span></label>
+              <span id="fbTitleHint" class="fb-hint">Minimal 4 karakter, ringkas dan jelas</span>
+              <input type="text" id="fbTitle" name="title" class="fb-input" required minlength="4" maxlength="120" aria-describedby="fbTitleHint" data-error="fbTitleError" placeholder="Contoh: Tambahkan dukungan baca file PDF langsung di chat">
+              <div id="fbTitleError" class="field-error">
+                <span role="img" aria-label="Error">!</span> Masukkan judul singkat minimal 4 karakter agar laporan mudah dipahami.
+              </div>
+            </div>
+
+            <div class="fb-field">
+              <div class="fb-label-row">
+                <label for="fbDetail" class="fb-label">Detail Laporan atau Keinginan Anda <span class="fb-req" aria-hidden="true">*</span></label>
+                <span class="fb-char-count" id="fbCharCount">0 / 1200</span>
+              </div>
+              <span id="fbDetailHint" class="fb-hint">Minimal 12 karakter. Jelaskan langkah kejadian bug atau fitur yang Anda inginkan.</span>
+              <textarea id="fbDetail" name="detail" rows="4" class="fb-input fb-textarea" required minlength="12" maxlength="1200" aria-describedby="fbDetailHint" data-error="fbDetailError" placeholder="Tuliskan detail bug yang dialami, model yang dipakai, atau ide fitur baru untuk J-GPT..."></textarea>
+              <div id="fbDetailError" class="field-error">
+                <span role="img" aria-label="Error">!</span> Tulis penjelasan minimal 12 karakter supaya tim pengembang dapat menindaklanjutinya.
+              </div>
+            </div>
+
+            <div class="fb-actions">
+              <button type="submit" class="btn btn-primary" id="fbSubmitGithubBtn">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span>Kirim ke GitHub Issues</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="fbCopyBtn">
+                <span>Salin Format Laporan</span>
+              </button>
+            </div>
+
+            <div class="fb-status-banner" id="fbStatusBanner" role="status" aria-live="polite" hidden></div>
+          </form>
+
+          <!-- Side Info + Local History of Submitted Reports -->
+          <aside class="feedback-aside">
+            <div class="fb-info-panel">
+              <h3>Bagaimana Laporan Anda Diproses?</h3>
+              <ul class="fb-info-list">
+                <li><strong>Langsung ke Tracker Resmi:</strong> Tombol kirim membuka halaman GitHub Issues dengan judul, label, dan info versi <code>J-GPT v3.2.0</code> otomatis terisi.</li>
+                <li><strong>Tanpa Akun GitHub?</strong> Klik <strong>Salin Format Laporan</strong> lalu tempelkan langsung ke kolom komentar atau DM media sosial pengembang.</li>
+                <li><strong>Tersimpan Lokal:</strong> Setiap laporan yang Anda kirim tercatat di bawah ini pada perangkat Anda.</li>
+              </ul>
+            </div>
+
+            <div class="fb-history-panel">
+              <div class="fb-history-head">
+                <h3>Riwayat Pesan Anda</h3>
+                <button type="button" class="fb-clear-btn" id="fbClearHistoryBtn" hidden>Bersihkan</button>
+              </div>
+              <div class="fb-history-list" id="fbHistoryList">
+                <p class="fb-empty-note">Belum ada laporan atau usul yang dikirim dari perangkat ini.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Native Modal Dialog: OS Switcher -->
@@ -904,43 +1007,33 @@
     </div>
   </dialog>
 
-  <!-- Native Modal Dialog: Update v3.0.0 Changelog & Guide -->
+  <!-- Native Modal Dialog: Update v3.2.0 Changelog & Guide -->
   <dialog id="update-dialog" class="custom-modal" aria-labelledby="update-dialog-title" closedby="any">
     <div class="modal-dialog-content">
       <div class="modal-header">
-        <h3 id="update-dialog-title" class="modal-title">Catatan Rilis & Pembaruan J-GPT v3.0.0</h3>
+        <h3 id="update-dialog-title" class="modal-title">Catatan Rilis & Pembaruan J-GPT v3.2.0</h3>
         <button type="button" class="modal-close-btn" id="closeUpdateDialogBtn" aria-label="Tutup jendela pembaruan">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <div class="update-guide-notice">
-          <strong>Data & Model Lokal Anda Tetap Aman (Zero Data Loss)</strong>
-          <p>Memperbarui dari JGPT-Off v2 ke <strong>J-GPT v3.0.0</strong> tidak akan menghapus riwayat percakapan atau berkas model GGUF yang sudah Anda unduh sebelumnya.</p>
+          <strong>Update Besar v3.2.0 (Zero Data Loss)</strong>
+          <p>Memperbarui ke <strong>J-GPT v3.2.0</strong> menjaga seluruh berkas model <code>.gguf</code> dan riwayat obrolan lokal Anda tetap aman.</p>
         </div>
 
         <div class="guide-step">
-          <h4>Apa yang Baru di J-GPT v3.0.0?</h4>
+          <h4>Apa yang Baru di J-GPT v3.2.0?</h4>
           <ul class="changelog-list">
-            <li><strong>Tampilan Aplikasi Liquid Glass:</strong> Antarmuka ruang kerja kaca translusen modern yang jernih dan responsif di desktop maupun mobile.</li>
-            <li><strong>Penambahan Model Fasih Indonesia:</strong> Menambahkan Sahabat-AI v1 (9B), Gemma 3 (4B/12B), SeaLLMs v3 (7B), dan DeepSeek-R1 Distill Qwen.</li>
-            <li><strong>Penghapusan Model Non-Indonesia:</strong> Menghapus SmolLM2, Phi-3 Mini, Llama 3.2 1B, dan Mistral 7B klasik yang lemah berbahasa Indonesia.</li>
-            <li><strong>Rebranding Resmi J-GPT:</strong> Seluruh nama aplikasi, logo vektor, berkas unduhan, dan panduan kini seragam memakai identitas <strong>J-GPT</strong>.</li>
-            <li><strong>Perbaikan Bug & Tata Letak:</strong> Perbaikan streaming HTML simulator, pemilih model untuk mobile, deteksi Mac Intel vs Apple Silicon, navigasi keyboard tab, dan grid unduhan simetris.</li>
+            <li><strong>Liquid Glass Ultra-Clean ala iOS 27:</strong> Desain kaca kristal jernih berpinggiran tipis di atas satin mesh tenang dengan 3 tema (<strong>Daylight</strong>, <strong>Midnight</strong>, <strong>Aurora</strong>) dan sidebar yang dapat dilipat.</li>
+            <li><strong>Animasi Pembuka Aplikasi:</strong> Animasi splash Liquid Glass halus dengan kilau cahaya saat J-GPT dibuka (otomatis menghormati mode hemat gerak).</li>
+            <li><strong>Perbaikan Total Model AI & Mesin Offline:</strong> Memperbaiki URL unduhan GGUF Sahabat-AI v1 & SeaLLMs v3 (semua 6 model terverifikasi aktif), memperbaiki pemasang otomatis <code>llama.cpp</code>, menampilkan seluruh model <code>.gguf</code> hasil impor, auto-deteksi server lokal, serta dukungan 3 model <strong>WebGPU On-Device</strong>.</li>
+            <li><strong>Kotak Pesan Laporan Bug & Usul Fitur:</strong> Pengunjung kini dapat melaporkan bug atau mengusulkan fitur & model baru langsung di bagian <a href="#laporan">Lapor Bug</a>.</li>
           </ul>
-        </div>
-
-        <div class="guide-step">
-          <h4>Cara Menggunakan Tampilan Liquid Glass v3.0.0</h4>
-          <ol>
-            <li><strong>Langsung di Browser / PWA:</strong> Klik <strong>Buka Aplikasi Liquid Glass</strong> (<code>app.html</code>), lalu pilih <em>Install App</em> atau <em>Add to Home Screen</em> untuk berjalan penuh seperti aplikasi native.</li>
-            <li><strong>Desktop Native (Electron):</strong> Jalankan <code>npm install && npm start</code> dari repositori GitHub atau unduh paket native dari GitHub Releases (terbangun otomatis oleh GitHub Actions).</li>
-            <li><strong>Hubungkan ke Model GGUF Lokal:</strong> Nyalakan Local API Server di mesin AI lokal (port <code>1337</code> / <code>11434</code> / <code>8080</code>), lalu klik <strong>Pengaturan -> Hubungkan Server Lokal</strong> di dalam aplikasi Liquid Glass.</li>
-          </ol>
         </div>
       </div>
       <div class="modal-footer">
-        <a href="app.html" class="btn btn-primary" id="confirmUpdateBtn">Buka J-GPT Liquid Glass Sekarang</a>
+        <a href="app.html" class="btn btn-primary" id="confirmUpdateBtn">Buka J-GPT v3.2 Sekarang</a>
       </div>
     </div>
   </dialog>

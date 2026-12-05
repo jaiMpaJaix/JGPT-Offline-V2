@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileNav();
   initLiquidStageEffects();
   initInteractiveSimulator();
+  initFeedbackBox();
 });
 
 function initLiquidStageEffects() {
@@ -61,7 +62,7 @@ function initOsDetection() {
 
   let osType = 'windows';
   let osTitle = 'Windows (x64)';
-  let osSub = 'J-GPT Liquid Glass v3.1 (.exe)';
+  let osSub = 'J-GPT Liquid Glass v3.2 (.exe)';
   let targetAnchor = '#card-windows';
   let directDownloadUrl = 'https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases/latest/download/J-GPT-Windows-x64-Setup.exe';
   let downloadFileName = 'J-GPT-Windows-x64-Setup.exe';
@@ -70,7 +71,7 @@ function initOsDetection() {
   if (userAgent.includes('iphone') || userAgent.includes('ipad') || (userAgent.includes('mac') && navigator.maxTouchPoints > 1)) {
     osType = 'ios';
     osTitle = 'iOS & iPadOS';
-    osSub = 'J-GPT Liquid Glass PWA (Layar Penuh)';
+    osSub = 'J-GPT Liquid Glass v3.2 PWA';
     targetAnchor = '#card-ios';
     directDownloadUrl = 'app.html';
     downloadFileName = '';
@@ -78,7 +79,7 @@ function initOsDetection() {
   } else if (userAgent.includes('android')) {
     osType = 'android';
     osTitle = 'Android (APK)';
-    osSub = 'J-GPT Liquid Glass v3.1 (.apk)';
+    osSub = 'J-GPT Liquid Glass v3.2 (.apk)';
     targetAnchor = '#card-android';
     directDownloadUrl = 'https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases/latest/download/J-GPT-Android.apk';
     downloadFileName = 'J-GPT-Android.apk';
@@ -87,7 +88,7 @@ function initOsDetection() {
     osType = 'mac';
     const isAppleSilicon = detectAppleSilicon();
     osTitle = isAppleSilicon ? 'macOS (Apple Silicon)' : 'macOS (Intel)';
-    osSub = isAppleSilicon ? 'J-GPT Liquid Glass v3.1 (arm64 .dmg)' : 'J-GPT Liquid Glass v3.1 (Intel x64 .dmg)';
+    osSub = isAppleSilicon ? 'J-GPT Liquid Glass v3.2 (arm64 .dmg)' : 'J-GPT Liquid Glass v3.2 (Intel x64 .dmg)';
     targetAnchor = '#card-mac';
     directDownloadUrl = isAppleSilicon
       ? 'https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases/latest/download/J-GPT-macOS-arm64.dmg'
@@ -97,7 +98,7 @@ function initOsDetection() {
   } else if (userAgent.includes('linux')) {
     osType = 'linux';
     osTitle = 'Linux (AppImage)';
-    osSub = 'J-GPT Liquid Glass v3.1 (x64 .AppImage)';
+    osSub = 'J-GPT Liquid Glass v3.2 (x64 .AppImage)';
     targetAnchor = '#card-linux';
     directDownloadUrl = 'https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases/latest/download/J-GPT-Linux-x64.AppImage';
     downloadFileName = 'J-GPT-Linux-x64.AppImage';
@@ -720,4 +721,311 @@ print(saring_unik(["J-GPT", "Lokal", "J-GPT", "Offline"]))</code></pre>
       "'": '&#039;'
     }[m]));
   }
+}
+
+/**
+ * 7. Kotak Pesan Khusus Laporan Bug & Usul Fitur (#laporan)
+ * Accessible validation via :user-invalid + ARIA sync + WeakMap fallback
+ */
+function initFeedbackBox() {
+  const form = document.getElementById('feedbackForm');
+  const typeBtns = Array.from(document.querySelectorAll('.fb-type-btn'));
+  const deviceSelect = document.getElementById('fbDevice');
+  const categorySelect = document.getElementById('fbCategory');
+  const nameInput = document.getElementById('fbName');
+  const titleInput = document.getElementById('fbTitle');
+  const detailInput = document.getElementById('fbDetail');
+  const charCount = document.getElementById('fbCharCount');
+  const copyBtn = document.getElementById('fbCopyBtn');
+  const statusBanner = document.getElementById('fbStatusBanner');
+  const historyList = document.getElementById('fbHistoryList');
+  const clearHistoryBtn = document.getElementById('fbClearHistoryBtn');
+
+  if (!form || !titleInput || !detailInput) return;
+
+  const FB_STORAGE_KEY = 'jgpt_v32_feedback_history';
+  let activeType = 'bug';
+
+  // Auto-select device from user agent
+  if (deviceSelect) {
+    const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes('iphone') || ua.includes('ipad')) deviceSelect.value = 'iOS & iPadOS';
+    else if (ua.includes('android')) deviceSelect.value = 'Android';
+    else if (ua.includes('mac')) deviceSelect.value = 'macOS';
+    else if (ua.includes('win')) deviceSelect.value = 'Windows';
+    else if (ua.includes('linux')) deviceSelect.value = 'Linux';
+  }
+
+  // Accessible Error Announcement & :user-invalid ARIA sync (modern-web-guidance)
+  const linkError = (el, shown) => {
+    const errorId = el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  const announcer = document.createElement('div');
+  announcer.setAttribute('aria-live', 'polite');
+  announcer.classList.add('visually-hidden');
+  document.body.append(announcer);
+  let announceTimer;
+  let announcedField;
+
+  const spokenText = (node) => {
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"]').forEach(n => n.remove());
+    copy.querySelectorAll('[role="img"][aria-label]').forEach(n => n.replaceWith(`${n.getAttribute('aria-label')}: `));
+    return copy.textContent.replace(/\s+/g, ' ').trim();
+  };
+
+  const announceError = (el) => {
+    const errEl = document.getElementById(el.dataset.error);
+    if (!errEl) return;
+    const label = el.labels?.[0] ? `${spokenText(el.labels[0])}: ` : '';
+    clearTimeout(announceTimer);
+    announcer.textContent = '';
+    announcedField = el;
+    announceTimer = setTimeout(() => { announcer.textContent = label + spokenText(errEl); }, 500);
+  };
+
+  const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
+  const dirtyMap = new WeakMap();
+  const flagged = new WeakSet();
+  const announced = new WeakSet();
+
+  const syncAria = (el, shouldAnnounce = false) => {
+    if (!el.matches?.('input, select, textarea')) return;
+    const isInvalid = (supportsUserInvalid && el.matches(':user-invalid')) || el.classList.contains('user-invalid-fallback');
+
+    if (isInvalid) {
+      if (shouldAnnounce && !announced.has(el)) {
+        announceError(el);
+        announced.add(el);
+      }
+      el.setAttribute('aria-invalid', 'true');
+      linkError(el, true);
+      flagged.add(el);
+    } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+      el.setAttribute('aria-invalid', 'false');
+      linkError(el, false);
+      flagged.delete(el);
+      announced.delete(el);
+      if (announcedField === el) {
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+      }
+    }
+  };
+
+  const updateFallbackField = (el) => {
+    if (!el.validity) return;
+    const valid = el.validity.valid;
+    if (valid) {
+      el.classList.remove('user-invalid-fallback');
+      if (!supportsUserInvalid) el.classList.add('user-valid-fallback');
+    } else if (!supportsUserInvalid) {
+      el.classList.add('user-invalid-fallback');
+      el.classList.remove('user-valid-fallback');
+    }
+  };
+
+  form.querySelectorAll('input, select, textarea').forEach(el => {
+    el.setAttribute('aria-invalid', 'false');
+    syncAria(el);
+  });
+
+  form.addEventListener('blur', (e) => {
+    if (e.target.validity) {
+      const st = dirtyMap.get(e.target) || { interacted: false, blurred: false };
+      st.blurred = true;
+      dirtyMap.set(e.target, st);
+      if (st.interacted) updateFallbackField(e.target);
+    }
+    syncAria(e.target, true);
+  }, true);
+
+  form.addEventListener('input', (e) => {
+    if (e.target.validity) {
+      const st = dirtyMap.get(e.target) || { interacted: false, blurred: false };
+      st.interacted = true;
+      dirtyMap.set(e.target, st);
+      if (e.target.validity.valid || st.blurred) updateFallbackField(e.target);
+    }
+    if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+  });
+
+  form.addEventListener('change', (e) => syncAria(e.target, true), true);
+
+  // Live character counter
+  if (charCount) {
+    detailInput.addEventListener('input', () => {
+      charCount.textContent = `${detailInput.value.length} / 1200`;
+    });
+  }
+
+  // Toggle Bug vs Feature mode
+  typeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeType = btn.getAttribute('data-fb-type') || 'bug';
+      typeBtns.forEach(b => {
+        const isActive = b === btn;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      });
+      if (categorySelect) {
+        categorySelect.value = activeType === 'bug'
+          ? 'Bug Model AI / Unduhan GGUF'
+          : 'Usul Fitur Aplikasi Baru';
+      }
+    });
+  });
+
+  function validateAllFields() {
+    let firstInvalid = null;
+    [titleInput, detailInput].forEach(el => {
+      el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      el.classList.toggle('user-valid-fallback', el.validity.valid);
+      if (!el.validity.valid && !firstInvalid) firstInvalid = el;
+      announced.add(el);
+      syncAria(el);
+    });
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function buildReportPayload() {
+    const sender = (nameInput?.value || '').trim() || 'Pengguna J-GPT';
+    const device = deviceSelect?.value || 'Tidak disebutkan';
+    const category = categorySelect?.value || 'Umum';
+    const title = titleInput.value.trim();
+    const detail = detailInput.value.trim();
+    const tagPrefix = activeType === 'bug' ? '[Bug]' : '[Usul]';
+    const labelParam = activeType === 'bug' ? 'bug' : 'enhancement';
+
+    const bodyText = [
+      `### ${activeType === 'bug' ? 'Laporan Bug J-GPT' : 'Usul Fitur / Keinginan J-GPT'}`,
+      `- **Versi:** J-GPT v3.2.0`,
+      `- **Pelapor:** ${sender}`,
+      `- **Perangkat:** ${device}`,
+      `- **Kategori:** ${category}`,
+      '',
+      '### Detail Pesan',
+      detail
+    ].join('\n');
+
+    const githubUrl = `https://github.com/jaiMpaJaix/JGPT-Offline-V2/issues/new?title=${encodeURIComponent(`${tagPrefix} ${title}`)}&labels=${encodeURIComponent(labelParam)}&body=${encodeURIComponent(bodyText)}`;
+
+    return { sender, device, category, title, detail, type: activeType, bodyText, githubUrl };
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(FB_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveHistoryItem(item) {
+    const list = loadHistory();
+    list.unshift({
+      type: item.type,
+      title: item.title,
+      device: item.device,
+      category: item.category,
+      date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+    });
+    try {
+      localStorage.setItem(FB_STORAGE_KEY, JSON.stringify(list.slice(0, 8)));
+    } catch (_) {}
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (!historyList) return;
+    const items = loadHistory();
+    if (clearHistoryBtn) clearHistoryBtn.hidden = items.length === 0;
+    if (!items.length) {
+      historyList.innerHTML = '<p class="fb-empty-note">Belum ada laporan atau usul yang dikirim dari perangkat ini.</p>';
+      return;
+    }
+    historyList.innerHTML = '';
+    items.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'fb-history-item';
+      const top = document.createElement('div');
+      top.className = 'fb-history-top';
+
+      const badge = document.createElement('span');
+      badge.className = `fb-history-badge ${item.type === 'bug' ? 'is-bug' : ''}`;
+      badge.textContent = item.type === 'bug' ? 'Bug' : 'Usul Fitur';
+
+      const dateEl = document.createElement('span');
+      dateEl.className = 'fb-history-date';
+      dateEl.textContent = item.date;
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'fb-history-title';
+      titleEl.textContent = item.title;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'fb-history-meta';
+      metaEl.textContent = `${item.device} • ${item.category}`;
+
+      top.append(badge, dateEl);
+      card.append(top, titleEl, metaEl);
+      historyList.appendChild(card);
+    });
+  }
+
+  function showStatus(msg) {
+    if (!statusBanner) return;
+    statusBanner.textContent = msg;
+    statusBanner.hidden = false;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validateAllFields()) return;
+    const payload = buildReportPayload();
+    saveHistoryItem(payload);
+    showStatus('Laporan tersimpan! Halaman GitHub Issues telah disiapkan dengan format lengkap Anda.');
+    window.open(payload.githubUrl, '_blank', 'noopener,noreferrer');
+    form.reset();
+    if (charCount) charCount.textContent = '0 / 1200';
+    [titleInput, detailInput].forEach(el => {
+      el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+      el.setAttribute('aria-invalid', 'false');
+      linkError(el, false);
+    });
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      if (!validateAllFields()) return;
+      const payload = buildReportPayload();
+      saveHistoryItem(payload);
+      try {
+        await navigator.clipboard.writeText(`${payload.type === 'bug' ? '[Bug]' : '[Usul]'} ${payload.title}\n\n${payload.bodyText}`);
+        showStatus('Format laporan berhasil disalin ke clipboard! Anda bisa menempelkannya langsung ke komentar atau pesan pengembang.');
+      } catch (_) {
+        showStatus('Laporan tercatat di riwayat. Jika penyalinan otomatis diblokir browser, klik Kirim ke GitHub Issues.');
+      }
+    });
+  }
+
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener('click', () => {
+      try { localStorage.removeItem(FB_STORAGE_KEY); } catch (_) {}
+      renderHistory();
+    });
+  }
+
+  renderHistory();
 }

@@ -1,8 +1,8 @@
 {
   "name": "j-gpt",
   "productName": "J-GPT",
-  "version": "3.1.0",
-  "description": "J-GPT v3.1: Aplikasi AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass untuk Semua Perangkat",
+  "version": "3.2.0",
+  "description": "J-GPT v3.2: Aplikasi AI 100% Offline Berbahasa Indonesia dengan Antarmuka Liquid Glass iOS 27 untuk Semua Perangkat",
   "homepage": "https://jaimpajaix.github.io/JGPT-Offline-V2/",
   "main": "main.js",
   "scripts": {

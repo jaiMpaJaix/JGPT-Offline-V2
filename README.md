@@ -1,6 +1,6 @@
-# J-GPT v3.0 (Liquid Glass Edition)
+# J-GPT v3.2 (Liquid Glass iOS 27 Edition)
 
-[![Version: 3.0.1](https://img.shields.io/badge/Version-3.0.1-2563eb.svg)](https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases)
+[![Version: 3.2.0](https://img.shields.io/badge/Version-3.2.0-007aff.svg)](https://github.com/jaiMpaJaix/JGPT-Offline-V2/releases)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS-10b981)](https://github.com/jaiMpaJaix/JGPT-Offline-V2)
 [![Status: 100% Offline](https://img.shields.io/badge/Engine-100%25%20Offline%20(Local)-059669)](https://github.com/jaiMpaJaix/JGPT-Offline-V2)

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="id" data-glass-theme="ocean">
+<html lang="id" data-glass-theme="daylight">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>J-GPT v3.1 | Aplikasi AI Liquid Glass</title>
-  <meta name="description" content="Aplikasi AI 100% Offline J-GPT v3.1 dengan antarmuka Liquid Glass asli untuk Windows, macOS, Linux, Android, dan iOS.">
-  <meta name="theme-color" content="#06132b">
+  <title>J-GPT v3.2 | Liquid Glass AI Offline</title>
+  <meta name="description" content="J-GPT v3.2: Asisten AI 100% Offline dengan antarmuka Liquid Glass ultra-clean bergaya iOS 27 dan 6 model fasih Bahasa Indonesia.">
+  <meta name="theme-color" content="#e9f2fc">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="J-GPT">
@@ -18,80 +18,79 @@
   <link rel="stylesheet" href="liquid-app.css">
 </head>
 <body>
-  <!-- Optical SVG Filter Definitions for Liquid Glass Refraction -->
-  <svg class="lg-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="lg-liquid-lens" x="-15%" y="-15%" width="130%" height="130%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise"/>
-        <feGaussianBlur in="noise" stdDeviation="2.5" result="smoothNoise"/>
-        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
-
-  <!-- Vivid Optical Backdrop (Essential for Authentic Liquid Glass Refraction) -->
-  <div class="lg-wallpaper" aria-hidden="true">
-    <div class="lg-orb lg-orb-1"></div>
-    <div class="lg-orb lg-orb-2"></div>
-    <div class="lg-orb lg-orb-3"></div>
-    <div class="lg-ribbon lg-ribbon-1"></div>
-    <div class="lg-ribbon lg-ribbon-2"></div>
-    <div class="lg-prism-ring lg-prism-1"></div>
-    <div class="lg-prism-ring lg-prism-2"></div>
+  <!-- iOS 27 Liquid Glass Launch Splash Animation -->
+  <div class="lg-splash" id="lgSplash" aria-hidden="true">
+    <div class="lg-splash-card">
+      <div class="lg-splash-emblem">
+        <img src="assets/j-gpt-logo-dark.svg" alt="" width="56" height="56">
+        <span class="lg-splash-sheen"></span>
+      </div>
+      <div class="lg-splash-wordmark">
+        <strong>J-GPT</strong>
+        <span>Liquid Glass • Offline AI</span>
+      </div>
+    </div>
   </div>
 
-  <!-- Full-Screen Liquid Glass Application Shell -->
-  <div class="lg-app-shell">
-    <!-- Detached Floating Glass Sidebar Island -->
-    <aside class="lg-sidebar lg-island" id="lgSidebar" aria-label="Navigasi percakapan dan model J-GPT">
+  <!-- Serene iOS 27 Satin Mesh Backdrop (Clean Optical Light Field) -->
+  <div class="lg-wallpaper" aria-hidden="true">
+    <div class="lg-mesh lg-mesh-a"></div>
+    <div class="lg-mesh lg-mesh-b"></div>
+    <div class="lg-mesh lg-mesh-c"></div>
+  </div>
+
+  <!-- Full-Screen Ultra-Clean Liquid Glass Application Shell -->
+  <div class="lg-app-shell" id="lgAppShell">
+    <!-- Detached Floating Glass Sidebar -->
+    <aside class="lg-sidebar lg-glass" id="lgSidebar" aria-label="Navigasi percakapan dan model J-GPT">
       <div class="lg-sidebar-head">
         <a href="index.html" class="lg-brand-pill" id="brandHomeLink" title="J-GPT Liquid Glass">
-          <img src="assets/j-gpt-logo-dark.svg" alt="" width="28" height="28" class="lg-brand-icon">
+          <img src="assets/j-gpt-logo-dark.svg" alt="" width="30" height="30" class="lg-brand-icon">
           <div class="lg-brand-copy">
             <strong>J-GPT</strong>
-            <span>v3.1 Liquid Glass</span>
+            <span>v3.2</span>
           </div>
         </a>
 
-        <button type="button" class="lg-icon-circle lg-close-sidebar-btn" id="closeSidebarBtn" aria-label="Tutup panel samping">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button type="button" class="lg-icon-btn lg-close-sidebar-btn" id="closeSidebarBtn" aria-label="Tutup panel samping">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <div class="lg-sidebar-actions">
-        <button type="button" class="lg-new-chat-btn lg-capsule" id="newChatBtn">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <button type="button" class="lg-soft-pill" id="newChatBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Obrolan Baru</span>
         </button>
-        <button type="button" class="lg-hub-btn lg-capsule" id="openModelHubBtn" aria-haspopup="dialog" aria-controls="modelHubDialog">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        <button type="button" class="lg-soft-pill lg-accent-pill" id="openModelHubBtn" aria-haspopup="dialog" aria-controls="modelHubDialog">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           <span>Model Hub</span>
         </button>
       </div>
 
-      <!-- 6 Indonesian-Fluent Models -->
-      <div class="lg-section-label">Model AI Fasih Indonesia</div>
+      <!-- Clean Model List -->
+      <div class="lg-section-label">Model Bahasa Indonesia</div>
       <div class="lg-model-list lg-scroller" id="appModelList" role="group" aria-label="Pilih model AI J-GPT">
-        <button type="button" class="lg-model-item active" data-model="sahabat" aria-pressed="true">
+        <button type="button" class="lg-model-item active" data-model="qwen25" aria-pressed="true">
+          <div class="lg-model-top">
+            <span class="lg-model-title">Qwen 2.5 Instruct</span>
+            <span class="lg-tag-pill">1.5B</span>
+          </div>
+          <span class="lg-model-sub">Cepat • WebGPU & GGUF</span>
+        </button>
+        <button type="button" class="lg-model-item" data-model="gemma3" aria-pressed="false">
+          <div class="lg-model-top">
+            <span class="lg-model-title">Gemma 3</span>
+            <span class="lg-tag-pill">4B</span>
+          </div>
+          <span class="lg-model-sub">Ringan • Konteks 128K</span>
+        </button>
+        <button type="button" class="lg-model-item" data-model="sahabat" aria-pressed="false">
           <div class="lg-model-top">
             <span class="lg-model-title">Sahabat-AI v1</span>
             <span class="lg-tag-pill">8B ID</span>
           </div>
           <span class="lg-model-sub">Khusus Bahasa Indonesia</span>
-        </button>
-        <button type="button" class="lg-model-item" data-model="gemma3" aria-pressed="false">
-          <div class="lg-model-top">
-            <span class="lg-model-title">Gemma 3</span>
-            <span class="lg-tag-pill">4B / 12B</span>
-          </div>
-          <span class="lg-model-sub">Ringan • Konteks 128K</span>
-        </button>
-        <button type="button" class="lg-model-item" data-model="qwen25" aria-pressed="false">
-          <div class="lg-model-top">
-            <span class="lg-model-title">Qwen 2.5 Instruct</span>
-            <span class="lg-tag-pill">1.5B / 3B</span>
-          </div>
-          <span class="lg-model-sub">Cepat • Support WebGPU</span>
         </button>
         <button type="button" class="lg-model-item" data-model="seallm" aria-pressed="false">
           <div class="lg-model-top">
@@ -103,36 +102,29 @@
         <button type="button" class="lg-model-item" data-model="deepseek" aria-pressed="false">
           <div class="lg-model-top">
             <span class="lg-model-title">DeepSeek-R1 Qwen</span>
-            <span class="lg-tag-pill">7B / 14B</span>
+            <span class="lg-tag-pill">7B</span>
           </div>
           <span class="lg-model-sub">Penalaran Mendalam</span>
         </button>
         <button type="button" class="lg-model-item" data-model="qwencoder" aria-pressed="false">
           <div class="lg-model-top">
             <span class="lg-model-title">Qwen 2.5 Coder</span>
-            <span class="lg-tag-pill">7B / 14B</span>
+            <span class="lg-tag-pill">7B</span>
           </div>
-          <span class="lg-model-sub">Coding Bahasa Indonesia</span>
+          <span class="lg-model-sub">Pemrograman Indonesia</span>
         </button>
       </div>
 
       <!-- Saved Threads -->
-      <div class="lg-section-label">Riwayat Lokal</div>
+      <div class="lg-section-label">Riwayat</div>
       <div class="lg-thread-list lg-scroller" id="threadList" aria-label="Daftar riwayat percakapan"></div>
 
-      <!-- Live Telemetry Glass Footer -->
-      <div class="lg-telemetry-glass">
-        <div class="lg-tele-row">
-          <span>Mode Mesin</span>
-          <strong id="engineModeBadge">Siap Offline</strong>
-        </div>
-        <div class="lg-tele-row">
-          <span>RAM Aktif</span>
-          <strong id="appRamStat">6.2 GB / 16 GB</strong>
-        </div>
-        <div class="lg-tele-row">
-          <span>Kecepatan</span>
-          <strong id="appSpeedStat">44 tok/detik</strong>
+      <!-- Minimal Clean Engine Status Footer -->
+      <div class="lg-status-footer">
+        <span class="lg-status-dot" id="sidebarStatusDot" aria-hidden="true"></span>
+        <div class="lg-status-copy">
+          <strong id="engineModeBadge">Mode Siap Offline</strong>
+          <span id="appSpeedStat">Klik Model Hub untuk aktifkan AI lokal</span>
         </div>
       </div>
     </aside>
@@ -140,49 +132,48 @@
     <!-- Mobile Backdrop for Drawer -->
     <div class="lg-sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
-    <!-- Main Floating Liquid Glass Workspace -->
+    <!-- Main Serene Liquid Glass Canvas -->
     <main class="lg-main-stage">
-      <!-- Floating Detached Top Glass Header -->
+      <!-- Floating Ultra-Clean iOS 27 Top Control Bar -->
       <header class="lg-topbar">
         <div class="lg-topbar-left">
-          <button type="button" class="lg-icon-circle lg-capsule lg-menu-btn" id="openSidebarBtn" aria-label="Buka menu model dan riwayat" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <button type="button" class="lg-icon-btn lg-capsule" id="toggleSidebarBtn" aria-label="Tampilkan atau sembunyikan sidebar" aria-expanded="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
           </button>
 
-          <div class="lg-active-model-pill lg-capsule">
-            <span class="lg-status-orb" id="engineStatusOrb" aria-hidden="true"></span>
-            <div class="lg-pill-text">
-              <strong id="topbarModelName">Sahabat-AI v1 (8B)</strong>
-              <span id="topbarModelMeta">Q4_K_M • Bahasa Indonesia • 100% Lokal</span>
-            </div>
-          </div>
+          <button type="button" class="lg-model-capsule lg-capsule" id="topbarModelTrigger" aria-haspopup="dialog" aria-controls="modelHubDialog" title="Buka Model Hub">
+            <span class="lg-status-dot" id="engineStatusOrb" aria-hidden="true"></span>
+            <span class="lg-model-capsule-text">
+              <strong id="topbarModelName">Qwen 2.5 (1.5B)</strong>
+              <span id="topbarModelMeta">Siap Offline • Ketuk untuk Model Hub</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
 
         <div class="lg-topbar-right">
-          <!-- Live Liquid Glass Theme Switcher Pill -->
-          <div class="lg-theme-dock lg-capsule" role="group" aria-label="Pilih tema wallpaper Liquid Glass">
-            <button type="button" class="lg-theme-chip active" data-theme-pick="ocean" aria-pressed="true" title="Tema Tahoe Ocean">Ocean</button>
-            <button type="button" class="lg-theme-chip" data-theme-pick="sunset" aria-pressed="false" title="Tema Nusantara Sunset">Sunset</button>
-            <button type="button" class="lg-theme-chip" data-theme-pick="frost" aria-pressed="false" title="Tema Crystal Frost Terang">Frost</button>
+          <!-- Serene iOS 27 Segmented Glass Theme Control -->
+          <div class="lg-theme-dock lg-capsule" role="group" aria-label="Tema Liquid Glass">
+            <button type="button" class="lg-theme-chip active" data-theme-pick="daylight" aria-pressed="true">Daylight</button>
+            <button type="button" class="lg-theme-chip" data-theme-pick="midnight" aria-pressed="false">Midnight</button>
+            <button type="button" class="lg-theme-chip" data-theme-pick="aurora" aria-pressed="false">Aurora</button>
           </div>
 
-          <!-- Engine & Glass Settings Popover Trigger -->
-          <button type="button" class="lg-pill-btn lg-capsule" id="settingsTriggerBtn" popovertarget="lgSettingsPopover" aria-label="Buka pengaturan kaca dan koneksi engine lokal">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-            <span>Pengaturan</span>
+          <button type="button" class="lg-icon-btn lg-capsule" id="settingsTriggerBtn" popovertarget="lgSettingsPopover" aria-label="Pengaturan kaca dan server lokal" title="Pengaturan">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
           </button>
 
-          <a href="index.html" class="lg-pill-btn lg-capsule lg-home-link" id="topbarHomeLink" aria-label="Kembali ke situs utama J-GPT">
-            <span>Beranda</span>
+          <a href="index.html#laporan" class="lg-pill-btn lg-capsule lg-home-link" id="topbarFeedbackLink" aria-label="Laporkan bug atau kirim saran">
+            <span>Lapor Bug</span>
           </a>
         </div>
       </header>
 
-      <!-- Native Popover: Liquid Glass Optical & Local Engine Settings -->
-      <div id="lgSettingsPopover" popover="auto" class="lg-popover lg-island" aria-label="Pengaturan Liquid Glass dan Engine Lokal">
+      <!-- Native Popover: Clean Glass & Local API Settings -->
+      <div id="lgSettingsPopover" popover="auto" class="lg-popover lg-glass" aria-label="Pengaturan J-GPT Liquid Glass">
         <div class="lg-popover-head">
-          <h2>Pengaturan J-GPT Liquid Glass</h2>
-          <button type="button" class="lg-icon-circle" popovertarget="lgSettingsPopover" popovertargetaction="hide" aria-label="Tutup pengaturan">
+          <h2>Pengaturan</h2>
+          <button type="button" class="lg-icon-btn" popovertarget="lgSettingsPopover" popovertargetaction="hide" aria-label="Tutup pengaturan">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
@@ -190,19 +181,19 @@
         <div class="lg-popover-body">
           <div class="lg-setting-group">
             <label for="glassBlurRange" class="lg-setting-label">
-              <span>Intensitas Blur Kaca</span>
-              <strong id="glassBlurValue">28px</strong>
+              <span>Kebeningan Blur Kaca</span>
+              <strong id="glassBlurValue">34px</strong>
             </label>
-            <input type="range" id="glassBlurRange" min="12" max="44" value="28" class="lg-range">
+            <input type="range" id="glassBlurRange" min="16" max="48" value="34" class="lg-range">
           </div>
 
           <div class="lg-setting-group">
             <label for="engineEndpointInput" class="lg-setting-label">
-              <span>Server AI Lokal / LAN (OpenAI-Compatible)</span>
+              <span>Server AI Lokal / LAN</span>
             </label>
             <input type="url" id="engineEndpointInput" class="lg-text-input" value="http://127.0.0.1:18081/v1" placeholder="http://127.0.0.1:18081/v1">
             <div class="lg-preset-row">
-              <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:18081/v1">J-GPT Engine (:18081)</button>
+              <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:18081/v1">J-GPT (:18081)</button>
               <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:11434/v1">Ollama (:11434)</button>
               <button type="button" class="lg-mini-pill" data-endpoint="http://127.0.0.1:8080/v1">llama.cpp (:8080)</button>
             </div>
@@ -210,36 +201,34 @@
               <button type="button" class="lg-action-btn" id="testEngineBtn">Hubungkan Server</button>
               <span class="lg-connect-status" id="engineConnectStatus">Mode Siap Offline</span>
             </div>
-            <p class="lg-helper-note">
-              Pada aplikasi desktop J-GPT, klik <strong>Model Hub</strong> untuk mengunduh model GGUF dan menyalakan mesin offline secara otomatis. Di Android/iOS, pakai WebGPU On-Device atau masukkan IP LAN laptop Anda.
-            </p>
           </div>
 
           <div class="lg-setting-group">
             <label for="systemPromptInput" class="lg-setting-label">
-              <span>Instruksi Sistem (Bahasa Indonesia)</span>
+              <span>Instruksi Sistem</span>
             </label>
-            <textarea id="systemPromptInput" rows="2" class="lg-text-input">Kamu adalah J-GPT v3.1, asisten AI 100% offline yang selalu menjawab dalam Bahasa Indonesia yang jelas, natural, dan akurat.</textarea>
+            <textarea id="systemPromptInput" rows="2" class="lg-text-input">Kamu adalah J-GPT v3.2, asisten AI 100% offline yang selalu menjawab dalam Bahasa Indonesia yang jelas, rapi, dan akurat.</textarea>
           </div>
+
+          <a href="https://github.com/jaiMpaJaix/JGPT-Offline-V2/issues/new" target="_blank" rel="noopener noreferrer" class="lg-mini-pill">Laporkan Bug / Usul Fitur di GitHub</a>
         </div>
       </div>
 
-      <!-- Full-Height Scrollable Chat Canvas -->
+      <!-- Clean Full-Height Scrollable Chat Canvas -->
       <section class="lg-chat-viewport lg-scroller" id="appChatStream" aria-live="polite" aria-label="Area percakapan J-GPT"></section>
 
-      <!-- Detached Floating Liquid Glass Composer Capsule -->
+      <!-- Floating Ultra-Clean Apple Capsule Composer -->
       <div class="lg-composer-wrap">
-        <div class="lg-chips-row lg-scroller" role="group" aria-label="Prompt cepat Bahasa Indonesia">
-          <button type="button" class="lg-chip lg-capsule" data-prompt="Jelaskan kelebihan tampilan Liquid Glass di J-GPT v3.1">Tentang Liquid Glass</button>
-          <button type="button" class="lg-chip lg-capsule" data-prompt="Bandingkan Sahabat-AI v1 dengan Gemma 3 untuk menulis artikel Bahasa Indonesia">Sahabat-AI vs Gemma 3</button>
-          <button type="button" class="lg-chip lg-capsule" data-prompt="Buatkan kode Python bersih untuk membaca file CSV dan menghitung rata-rata penjualan">Kode Python CSV</button>
-          <button type="button" class="lg-chip lg-capsule" data-prompt="Bagaimana cara mengunduh dan menjalankan model AI GGUF offline di aplikasi J-GPT?">Cara Offline GGUF</button>
+        <div class="lg-chips-row lg-scroller" id="quickChipsRow" role="group" aria-label="Prompt cepat Bahasa Indonesia">
+          <button type="button" class="lg-chip lg-capsule" data-prompt="Bagaimana cara menjalankan model AI offline asli di J-GPT v3.2?">Cara Aktifkan Offline</button>
+          <button type="button" class="lg-chip lg-capsule" data-prompt="Bandingkan Qwen 2.5, Gemma 3, dan Sahabat-AI v1 untuk Bahasa Indonesia">Pilih Model Indonesia</button>
+          <button type="button" class="lg-chip lg-capsule" data-prompt="Buatkan kode Python bersih untuk membaca CSV dan menghitung rata-rata penjualan">Kode Python CSV</button>
         </div>
 
-        <form class="lg-composer lg-island" id="appChatForm">
+        <form class="lg-composer lg-glass" id="appChatForm">
           <textarea id="appChatInput" class="lg-composer-input" rows="1" placeholder="Tulis pesan ke J-GPT..." aria-label="Tulis pesan untuk J-GPT" required></textarea>
           <div class="lg-composer-actions">
-            <button type="button" class="lg-icon-circle" id="clearCurrentChatBtn" aria-label="Bersihkan obrolan ini" title="Bersihkan obrolan">
+            <button type="button" class="lg-icon-btn" id="clearCurrentChatBtn" aria-label="Bersihkan obrolan ini" title="Bersihkan obrolan">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             </button>
             <button type="submit" class="lg-send-orb" id="appSendBtn" aria-label="Kirim pesan">
@@ -251,63 +240,74 @@
     </main>
   </div>
 
-  <!-- Native Liquid Glass Dialog: Offline Model Hub (Desktop GGUF + On-Device WebGPU) -->
-  <dialog id="modelHubDialog" class="lg-modal lg-island" aria-labelledby="modelHubTitle" closedby="any">
+  <!-- Clean Liquid Glass Sheet: Offline Model Hub -->
+  <dialog id="modelHubDialog" class="lg-modal lg-glass" aria-labelledby="modelHubTitle" closedby="any">
     <div class="lg-modal-head">
       <div>
-        <h2 id="modelHubTitle">J-GPT Offline Model Hub</h2>
-        <p class="lg-modal-sub" id="modelHubSubtitle">Unduh dan jalankan model AI Bahasa Indonesia 100% lokal langsung di dalam J-GPT.</p>
+        <h2 id="modelHubTitle">Model Hub Offline</h2>
+        <p class="lg-modal-sub" id="modelHubSubtitle">Unduh, impor, dan jalankan model AI Bahasa Indonesia langsung di perangkat Anda.</p>
       </div>
-      <button type="button" class="lg-icon-circle" id="closeModelHubBtn" aria-label="Tutup Model Hub">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <button type="button" class="lg-icon-btn" id="closeModelHubBtn" aria-label="Tutup Model Hub">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
 
-    <!-- Desktop Native Engine Panel (Shown inside Electron Desktop App) -->
+    <!-- Desktop Native Engine Panel (Electron) -->
     <div class="lg-hub-banner" id="desktopEnginePanel" hidden>
       <div class="lg-hub-banner-top">
         <div>
-          <strong>Mesin AI Lokal J-GPT (llama.cpp Native)</strong>
+          <strong>Mesin Lokal J-GPT (llama.cpp)</strong>
           <p id="desktopEngineInfo">Memeriksa status mesin lokal...</p>
         </div>
         <div class="lg-hub-banner-btns">
           <button type="button" class="lg-action-btn" id="installDesktopEngineBtn">Pasang Mesin Offline</button>
           <button type="button" class="lg-mini-pill" id="importGgufBtn">Impor .gguf</button>
-          <button type="button" class="lg-mini-pill" id="openModelsDirBtn">Buka Folder</button>
+          <button type="button" class="lg-mini-pill" id="openModelsDirBtn">Folder Model</button>
         </div>
       </div>
       <label class="lg-lan-toggle">
         <input type="checkbox" id="allowLanToggle">
-        <span>Bagikan server J-GPT ke HP Android / iOS lewat Wi-Fi lokal (<code id="lanEndpointHint">127.0.0.1:18081</code>)</span>
+        <span>Bagikan ke HP Android / iOS via Wi-Fi (<code id="lanEndpointHint">127.0.0.1:18081</code>)</span>
       </label>
     </div>
 
-    <!-- Mobile / Web On-Device WebGPU Panel (Shown on Android APK / iOS / Browser) -->
+    <!-- Installed Local GGUF Models (Includes Custom Imported .gguf!) -->
+    <div class="lg-hub-installed" id="installedGgufSection" hidden>
+      <div class="lg-section-label">Terpasang di Perangkat Anda</div>
+      <div class="lg-installed-list" id="installedGgufList"></div>
+    </div>
+
+    <!-- On-Device WebGPU Instant Offline Engine (Works on Web, Android, Desktop) -->
     <div class="lg-hub-banner" id="webgpuEnginePanel">
       <div class="lg-hub-banner-top">
         <div>
-          <strong>Mesin On-Device WebGPU (Tanpa Server Tambahan)</strong>
-          <p id="webgpuStatusText">Muat Qwen 2.5 langsung di GPU perangkat Anda (tersimpan di cache lokal untuk mode offline penuh).</p>
+          <strong>AI Langsung di Perangkat (WebGPU Offline)</strong>
+          <p id="webgpuStatusText">Jalankan model Qwen 2.5 langsung di GPU tanpa perlu install server tambahan.</p>
         </div>
         <div class="lg-hub-banner-btns">
-          <button type="button" class="lg-action-btn" id="loadWebGpuQwenBtn">Muat Qwen 2.5 (1.5B) Offline</button>
+          <select id="webgpuModelSelect" class="lg-hub-select" aria-label="Pilih model WebGPU">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B (Ringan ~1 GB)</option>
+            <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen 2.5 3B (Seimbang ~2 GB)</option>
+            <option value="Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 Coder 1.5B (~1 GB)</option>
+          </select>
+          <button type="button" class="lg-action-btn" id="loadWebGpuBtn">Muat Offline</button>
         </div>
       </div>
     </div>
 
-    <!-- Live Download / Load Progress Bar -->
+    <!-- Live Download / Load Progress -->
     <div class="lg-progress-box" id="hubProgressBox" hidden>
       <div class="lg-progress-head">
-        <span id="hubProgressLabel">Mengunduh...</span>
+        <span id="hubProgressLabel">Menyiapkan...</span>
         <strong id="hubProgressPct">0%</strong>
       </div>
       <div class="lg-progress-track">
         <div class="lg-progress-fill" id="hubProgressFill"></div>
       </div>
-      <button type="button" class="lg-mini-pill" id="cancelHubDownloadBtn" hidden>Batalkan Unduhan</button>
+      <button type="button" class="lg-mini-pill" id="cancelHubDownloadBtn" hidden>Batalkan</button>
     </div>
 
-    <!-- Curated 6 Indonesian Models List -->
+    <!-- Curated 6 Verified Bahasa Indonesia Models -->
     <div class="lg-hub-grid lg-scroller" id="modelHubGrid"></div>
   </dialog>
 
